@@ -18,5 +18,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 3,
+    "date": "2026-12-11",
+    "track": "design-patterns",
+    "subtopic": "factory",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
