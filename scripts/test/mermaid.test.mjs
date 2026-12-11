@@ -1,6 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { ensureDiagrams, mermaidBlocks } from "../lib/mermaid.mjs";
+import { chmod, mkdtemp, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { checkWithMmdc, ensureDiagrams, mermaidBlocks } from "../lib/mermaid.mjs";
 
 const lesson = "# L\n```mermaid\ngraph TD\nA-->B\n```\n```java\nint x;\n```\n";
 
@@ -40,4 +43,39 @@ test("fails after the fix: falls back to ASCII with no Mermaid left", async () =
 test("throws when the ASCII rewrite still has Mermaid", async () => {
   const deps = spies({ checks: ["bad", "bad"], fixed: lesson, ascii: lesson });
   await assert.rejects(ensureDiagrams(lesson, deps), /Mermaid/);
+});
+
+async function withPath(fakeMmdcScript, body) {
+  const dir = await mkdtemp(join(tmpdir(), "fake-mmdc-"));
+  if (fakeMmdcScript) {
+    await writeFile(join(dir, "mmdc"), `#!/bin/sh\n${fakeMmdcScript}\n`);
+    await chmod(join(dir, "mmdc"), 0o755);
+  }
+  const originalPath = process.env.PATH;
+  process.env.PATH = dir;
+  try {
+    return await body();
+  } finally {
+    process.env.PATH = originalPath;
+  }
+}
+
+test("checkWithMmdc returns null when mmdc succeeds", async () => {
+  assert.equal(await withPath("exit 0", () => checkWithMmdc("graph TD")), null);
+});
+
+test("checkWithMmdc returns the text of a parse error", async () => {
+  const result = await withPath("echo 'Parse error on line 2' >&2; exit 1", () => checkWithMmdc("bad"));
+  assert.match(result, /Parse error on line 2/);
+});
+
+test("checkWithMmdc throws on a browser launch failure", async () => {
+  await assert.rejects(
+    withPath("echo 'Failed to launch the browser process' >&2; exit 1", () => checkWithMmdc("graph TD")),
+    /Failed to launch the browser process/,
+  );
+});
+
+test("checkWithMmdc throws when mmdc is not on PATH", async () => {
+  await assert.rejects(withPath(null, () => checkWithMmdc("graph TD")), /mmdc failed/);
 });
