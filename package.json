@@ -1,6 +1,13 @@
 {
   "name": "daily-learning",
+  "version": "1.0.0",
+  "description": "One lesson and one question a day on Java and backend topics, answered in GitHub Issues and graded by GitHub Actions.",
   "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chahid404/daily-learning.git"
+  },
   "type": "module",
   "scripts": {
     "test": "node --test \"scripts/test/*.test.mjs\""

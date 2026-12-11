@@ -8,7 +8,7 @@
 
 **Tech Stack:** Node 22 (ESM), `@anthropic-ai/sdk`, `zod`, `yaml`, `node:test`; Java 21 + Maven + JUnit 5 for code answers; `@mermaid-js/mermaid-cli` (`mmdc`) in Actions; `gh` CLI in Actions.
 
-**Spec:** `docs/superpowers/specs/2026-12-11-daily-learning-design.md`
+**Spec:** `docs/design.md`
 
 ## Global Constraints
 
