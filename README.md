@@ -34,7 +34,7 @@ Days passed: 3
 
 ```mermaid
 sequenceDiagram
-    participant Cron as GitHub Actions (08:00)
+    participant Cron as GitHub Actions (09:30 weekdays, 11:00 weekends)
     participant Claude as Claude API
     participant Repo as Repo
     participant Me as Me (GitHub mobile)
@@ -60,6 +60,14 @@ sequenceDiagram
    comments on open `daily` Issues. Answer one question per comment (`B`, `@Bean`). A wrong answer gets ❌
    and you try again; a right one gets ✅ and the next question. `skip` shows the answer and moves on. When every
    question is done, the Issue closes and the answers are committed as me. Comment `/skip` if a quiz is broken.
+3. **`/why`**: comment `/why`, `/why 2` or `/why <your question>` to get a short extra explanation from
+   Claude. It never gives away the answer to a question you have not finished.
+4. **Review questions**: a question you get wrong at first or skip comes back in a later quiz, 3 days later and
+   then 10 days later, labeled "Review · from day NNN". At most 2 per day.
+5. **Sunday recap**: on Sundays a second Issue opens with your week (passed, skipped, missed, weakest track)
+   and 5 questions about the week's lessons.
+6. **Interview style**: questions are phrased like an interviewer would ask them. On Saturdays the hard
+   question asks you to explain in 2–3 sentences; Claude scores it and passes at 7/10.
 
 ## Weekly tracks
 
