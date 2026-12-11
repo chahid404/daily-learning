@@ -2,7 +2,9 @@ name: Daily question
 
 on:
   schedule:
-    - cron: "0 7 * * *"
+    # Tunis time (UTC+1, no DST): 09:30 Monday to Friday, 11:00 Saturday and Sunday.
+    - cron: "30 8 * * 1-5"
+    - cron: "0 10 * * 0,6"
   workflow_dispatch:
 
 permissions:
