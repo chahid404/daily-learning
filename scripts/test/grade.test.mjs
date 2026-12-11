@@ -56,4 +56,7 @@ test("first wrong quiz answer saves a bot progress commit", async () => {
   await runGrade({ now: NOW, body: "B", title: "Day 003 · System Design · CAP", repoRoot, tempDir, client });
   assert.equal(await readFile(path.join(tempDir, "status.txt"), "utf8"), "missed");
   assert.equal(await readFile(path.join(tempDir, "commit-message.txt"), "utf8"), "chore(day 003): quiz progress\n");
+  const answers = JSON.parse(await readFile(path.join(repoRoot, ".daily/pending/day-003/answers.json"), "utf8"));
+  assert.deepEqual(answers, { results: [], missed: true });
+  await readFile(path.join(repoRoot, ".daily/pending/day-003/question.json"), "utf8");
 });

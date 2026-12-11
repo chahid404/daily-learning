@@ -68,7 +68,7 @@ async function applyResult(repoRoot, day, { status, writes, moves }) {
     await mkdir(path.dirname(path.join(repoRoot, to)), { recursive: true });
     await rename(path.join(repoRoot, from), path.join(repoRoot, to));
   }
-  if (status !== "partial") await rm(path.join(repoRoot, pendingDir(day)), { recursive: true, force: true });
+  if (status === "pass" || status === "skip") await rm(path.join(repoRoot, pendingDir(day)), { recursive: true, force: true });
 }
 
 export async function runGrade({ now, body, title, repoRoot, tempDir, client }) {
