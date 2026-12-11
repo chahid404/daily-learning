@@ -1,0 +1,72 @@
+{
+  "type": "quiz",
+  "title": "Factory Pattern in Java and Spring: Quiz",
+  "summary": "A factory hides which concrete class gets created, so callers depend only on an interface. In Spring, inject all beans of an interface and index them in a registry instead of using new or a growing switch. Skip the factory when one implementation and a plain constructor are enough.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is the main purpose of a factory according to the lesson?",
+      "choices": [
+        "To make object creation faster at runtime",
+        "To hide which concrete class is created and how",
+        "To replace all constructors in the codebase",
+        "To guarantee that objects are immutable"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A factory centralizes creation so callers ask for what they need and receive an interface, without knowing the concrete class. Speed and immutability are not its goals."
+    },
+    {
+      "kind": "choice",
+      "prompt": "When is a factory usually worth writing, according to the rule of thumb?",
+      "choices": [
+        "Whenever you create any object at all",
+        "When the class to create depends on runtime data or construction is complex",
+        "Only when you need the Abstract Factory pattern",
+        "When there is exactly one implementation and a simple constructor"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "The lesson says to use a factory when the choice of class depends on runtime data or construction is complex. If the constructor is enough, use the constructor."
+    },
+    {
+      "kind": "choice",
+      "prompt": "In the Spring example, why does NotifierFactory build its registry with Collectors.toUnmodifiableMap instead of a plain loop?",
+      "choices": [
+        "It makes the beans lazy-loaded",
+        "It fails fast at startup when two notifiers share the same channel",
+        "It allows null values for unknown channels",
+        "It creates new Notifier instances for each call"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "toUnmodifiableMap throws on duplicate keys, so two beans for one channel are caught at startup rather than causing random behavior in production. The map itself does not create or lazy-load beans."
+    },
+    {
+      "kind": "blank",
+      "prompt": "In the Spring example, the factory receives all Notifier beans through its constructor parameter `List<Notifier> ____`. Fill in the parameter name used in the constructor.",
+      "choices": null,
+      "answer": "notifiers",
+      "accepted": [
+        "notifiers"
+      ],
+      "explanation": "The constructor is written as NotifierFactory(List<Notifier> notifiers), and the stream is built from that parameter. Spring injects every Notifier bean into this list."
+    },
+    {
+      "kind": "blank",
+      "prompt": "A factory method in a plain factory creates a record from runtime data, like this:\n\n```java\nreturn switch (type) {\n    case \"circle\" -> new ____(dims[0]);\n    ...\n};\n```\n\nFill in the class name created for \"circle\".",
+      "choices": null,
+      "answer": "Circle",
+      "accepted": [
+        "Circle",
+        "new Circle"
+      ],
+      "explanation": "The switch returns a new Circle record built from dims[0], which is the concrete type hidden behind the Shape interface. The caller only ever sees Shape."
+    }
+  ],
+  "day": 2,
+  "date": "2026-12-11",
+  "track": "design-patterns",
+  "subtopic": "factory",
+  "round": 1
+}

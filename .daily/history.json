@@ -8,5 +8,15 @@
     "type": "code",
     "status": "passed",
     "passedOn": "2026-12-11"
+  },
+  {
+    "day": 2,
+    "date": "2026-12-11",
+    "track": "design-patterns",
+    "subtopic": "factory",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
