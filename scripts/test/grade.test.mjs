@@ -36,3 +36,15 @@ test("unknown day replies invalid and writes no commit message", async () => {
   assert.equal(await readFile(path.join(tempDir, "status.txt"), "utf8"), "invalid");
   await assert.rejects(access(path.join(tempDir, "commit-message.txt")));
 });
+
+test("partial quiz answer keeps pending, saves progress and a bot commit message", async () => {
+  const { repoRoot, tempDir } = await setup();
+  const choice = { kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], answer: "A", accepted: [], explanation: "e" };
+  const quiz = { ...pending, type: "quiz", questions: [choice, choice, choice] };
+  await writeFile(path.join(repoRoot, ".daily/pending/day-003/question.json"), JSON.stringify(quiz));
+  await runGrade({ now: NOW, body: "A", title: "Day 003 · System Design · CAP", repoRoot, tempDir, client });
+  assert.equal(await readFile(path.join(tempDir, "status.txt"), "utf8"), "partial");
+  assert.equal(await readFile(path.join(tempDir, "commit-message.txt"), "utf8"), "chore(day 003): quiz progress\n");
+  const state = JSON.parse(await readFile(path.join(repoRoot, ".daily/pending/day-003/answers.json"), "utf8"));
+  assert.deepEqual(state, { results: [{ status: "correct", given: "A" }] });
+});

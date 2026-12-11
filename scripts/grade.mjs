@@ -27,6 +27,14 @@ function repoDeps(repoRoot, client) {
       }
     },
     readHistory: () => readJson(".daily/history.json"),
+    readQuizState: async (day) => {
+      try {
+        return await readJson(`${pendingDir(day)}/answers.json`);
+      } catch (error) {
+        if (error.code === "ENOENT") return {};
+        throw error;
+      }
+    },
     readReadme: () => readFile(path.join(repoRoot, "README.md"), "utf8"),
     gradeTheory: (input) => gradeTheory(client, input),
     checkBlank: (input) => checkBlank(client, input),
@@ -46,13 +54,13 @@ function repoDeps(repoRoot, client) {
   };
 }
 
-async function applyResult(repoRoot, day, { writes, moves }) {
+async function applyResult(repoRoot, day, { status, writes, moves }) {
   for (const { path: file, content } of writes) await writeInRepo(repoRoot, file, content);
   for (const { from, to } of moves) {
     await mkdir(path.dirname(path.join(repoRoot, to)), { recursive: true });
     await rename(path.join(repoRoot, from), path.join(repoRoot, to));
   }
-  await rm(path.join(repoRoot, pendingDir(day)), { recursive: true, force: true });
+  if (status !== "partial") await rm(path.join(repoRoot, pendingDir(day)), { recursive: true, force: true });
 }
 
 export async function runGrade({ now, body, title, repoRoot, tempDir, client }) {
@@ -63,12 +71,14 @@ export async function runGrade({ now, body, title, repoRoot, tempDir, client }) 
     ? await grade({ day, body, today: tunisDate(now), deps })
     : { status: "invalid", reply: "This day is already closed or unknown.", writes: [], moves: [] };
 
-  if (outcome.status === "pass" || outcome.status === "skip") {
+  const commitMessages = {
+    pass: () => `learn(day ${pad3(day)}): ${pending.track} – ${pending.title}`,
+    skip: () => `chore(day ${pad3(day)}): skipped`,
+    partial: () => `chore(day ${pad3(day)}): quiz progress`,
+  };
+  if (commitMessages[outcome.status]) {
     await applyResult(repoRoot, day, outcome);
-    const message =
-      outcome.status === "pass"
-        ? `learn(day ${pad3(day)}): ${pending.track} – ${pending.title}`
-        : `chore(day ${pad3(day)}): skipped`;
+    const message = commitMessages[outcome.status]();
     await writeFile(path.join(tempDir, "commit-message.txt"), `${message}\n`);
   }
   await writeFile(path.join(tempDir, "reply.md"), `${outcome.reply}\n`);

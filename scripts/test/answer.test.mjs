@@ -53,13 +53,13 @@ test("sourceFile keeps a full class and its imports", () => {
   assert.equal(content, "package daily.day001;\n\nimport java.net.URLEncoder;\n\npublic final class QueryBuilder {\n}\n");
 });
 
-test("quiz answers accept numbered lines in many styles", () => {
-  const body = "/answer\n1 b\n2. A\n3) `C`\nq4: new TreeMap<>(params)\n5 - @Transactional\n";
-  assert.deepEqual(parseAnswer(body, "quiz"), { kind: "quiz", answers: ["b", "A", "C", "new TreeMap<>(params)", "@Transactional"] });
+test("quiz reply keeps the first line without fences or backticks", () => {
+  assert.deepEqual(parseAnswer("/answer\n```\n`new TreeMap<>(params)`\n```", "quiz"), { kind: "quiz", text: "new TreeMap<>(params)" });
+  assert.deepEqual(parseAnswer("b\nbecause", "quiz"), { kind: "quiz", text: "b" });
 });
 
-test("quiz answers report missing numbers", () => {
-  assert.match(parseAnswer("1 A\n2 B\n4 x", "quiz").reason, /Missing answers for: 3, 5/);
+test("empty quiz reply is invalid", () => {
+  assert.equal(parseAnswer("``` ```", "quiz").kind, "invalid");
 });
 
 test("choiceLetter and blankMatches are forgiving", () => {

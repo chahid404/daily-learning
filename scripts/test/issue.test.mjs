@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { issueBody, issueTitle, parseDayFromTitle } from "../lib/issue.mjs";
+import { issueBody, issueTitle, parseDayFromTitle, quizQuestion } from "../lib/issue.mjs";
 
 test("issueTitle pads the day and title-cases the track", () => {
   assert.equal(issueTitle(42, "system-design", "Rate limiter"), "Day 042 · System Design · Rate limiter");
@@ -33,12 +33,18 @@ test("theory question body asks for 5-8 sentences", () => {
   assert.ok(body.includes("/skip"));
 });
 
-test("quiz body lists lettered choices, blanks and the answer format", () => {
+test("quiz body shows only question 1 with lettered choices and how it works", () => {
   const choice = { kind: "choice", prompt: "Pick", choices: ["w", "x", "y", "z"] };
   const blank = { kind: "blank", prompt: "a ____ b", choices: null };
-  const body = issueBody({ lessonUrl: "u", summary: "s", type: "quiz", questions: [choice, choice, choice, blank, blank] });
+  const body = issueBody({ lessonUrl: "u", summary: "s", type: "quiz", questions: [choice, choice, blank] });
+  assert.ok(body.includes("### Question 1 of 3 · Easy"));
   assert.ok(body.includes("- **C.** y"));
-  assert.ok(body.includes("### 5. Fill in the blank"));
-  assert.ok(body.includes("1 B\n2 B\n3 B\n4 your answer\n5 your answer"));
-  assert.ok(body.includes("4 of 5"));
+  assert.ok(!body.includes("Question 2"));
+  assert.ok(body.includes("`skip`"));
+});
+
+test("quizQuestion asks for the missing text on a blank", () => {
+  const q = quizQuestion([{ kind: "blank", prompt: "a ____ b", choices: null }], 0);
+  assert.ok(q.includes("Reply with the missing text."));
+  assert.ok(!q.includes("Easy"));
 });

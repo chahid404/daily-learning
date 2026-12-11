@@ -10,22 +10,25 @@ export function parseDayFromTitle(title) {
 }
 
 const LETTERS = ["A", "B", "C", "D"];
+const LEVELS = ["Easy", "Medium", "Hard"];
+
+export function quizQuestion(questions, index) {
+  const item = questions[index];
+  const level = questions.length === LEVELS.length ? ` · ${LEVELS[index]}` : "";
+  const choices = item.choices ? `\n\n${item.choices.map((choice, i) => `- **${LETTERS[i]}.** ${choice}`).join("\n")}` : "";
+  const how = item.kind === "choice" ? "Reply with A, B, C or D." : "Reply with the missing text.";
+  return `### Question ${index + 1} of ${questions.length}${level}\n\n${item.prompt}${choices}\n\n${how} Or reply \`skip\` to see the answer.`;
+}
 
 function quizBody({ lessonUrl, summary, questions }) {
-  const items = questions.map((item, index) => {
-    const choices = item.choices ? `\n\n${item.choices.map((choice, i) => `- **${LETTERS[i]}.** ${choice}`).join("\n")}` : "";
-    return `### ${index + 1}. ${item.kind === "choice" ? "Choose one" : "Fill in the blank"}\n\n${item.prompt}${choices}`;
-  });
-  const example = questions.map((item, index) => `${index + 1} ${item.kind === "choice" ? "B" : "your answer"}`).join("\n");
   return [
     `Lesson: ${lessonUrl}`,
     summary,
-    `## Questions\n\n${items.join("\n\n")}`,
-    `## How to answer\n\nReply with one line per question, number first:\n\n\`\`\`text\n${example}\n\`\`\`\n\nYou pass with ${QUIZ_PASS} of ${questions.length} correct. If the quiz is broken, reply \`/skip\`.`,
+    quizQuestion(questions, 0),
+    `## How it works\n\nAnswer one question per comment. A wrong answer gets ❌ and you try again. A right answer gets ✅ and the next question. \`skip\` shows the answer and moves on. The Issue closes when every question is done.`,
   ].join("\n\n") + "\n";
 }
 
-export const QUIZ_PASS = 4;
 
 export function issueBody({ lessonUrl, summary, question, type, methodSignature, questions }) {
   if (type === "quiz") return quizBody({ lessonUrl, summary, questions });

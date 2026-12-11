@@ -9,7 +9,7 @@ const MONDAY = new Date("2026-12-14T07:00:00Z");
 
 const choice = { kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], answer: "A", accepted: [], explanation: "e" };
 const blank = { kind: "blank", prompt: "x = ____;", choices: null, answer: "1", accepted: [], explanation: "e" };
-const quiz = { title: "Add numbers", summary: "Sum", questions: [choice, choice, choice, blank, blank] };
+const quiz = { title: "Add numbers", summary: "Sum", questions: [choice, choice, blank] };
 
 function fakeClient({ failLesson = false, question = quiz } = {}) {
   return {
@@ -47,14 +47,14 @@ test("runDaily writes lesson, quiz, history and issue files", async () => {
     { day: question.day, date: question.date, track: question.track, subtopic: question.subtopic, round: question.round, type: question.type },
     { day: 1, date: "2026-12-14", track: "spring-boot", subtopic: "auto-configuration", round: 1, type: "quiz" },
   );
-  assert.equal(question.questions.length, 5);
+  assert.equal(question.questions.length, 3);
   const history = JSON.parse(await read(".daily/history.json"));
   assert.equal(history.length, 1);
   assert.equal(history[0].status, "open");
   assert.equal(await readFile(path.join(tempDir, "issue-title.txt"), "utf8"), "Day 001 · Spring Boot · Add numbers");
   const body = await readFile(path.join(tempDir, "issue-body.md"), "utf8");
   assert.ok(body.includes("https://github.com/me/learn/blob/main/lessons/spring-boot/day-001-auto-configuration.md"));
-  assert.ok(body.includes("### 4. Fill in the blank"));
+  assert.ok(body.includes("### Question 1 of 3 · Easy"));
 });
 
 test("a Claude failure leaves history unchanged and writes nothing", async () => {

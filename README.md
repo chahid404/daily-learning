@@ -6,7 +6,7 @@
 ![Node 22](https://img.shields.io/badge/Node-22-green)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-One lesson and a 5-question quiz every day on Java, Spring Boot, data structures, algorithms,
+One lesson and a 3-question quiz every day on Java, Spring Boot, data structures, algorithms,
 system design, design patterns, microservices and Kafka. I answer from my phone in a GitHub Issue.
 A passed answer becomes a commit in this repo.
 
@@ -19,14 +19,14 @@ A passed answer becomes a commit in this repo.
 <!-- stats:start -->
 Streak: 1
 
-Days passed: 2
+Days passed: 1
 
 - kafka: 0
 - spring-boot: 0
 - data-structures: 0
 - algorithms: 0
 - system-design: 0
-- design-patterns: 2
+- design-patterns: 1
 - microservices: 0
 <!-- stats:end -->
 
@@ -39,28 +39,27 @@ sequenceDiagram
     participant Repo as Repo
     participant Me as Me (GitHub mobile)
     Cron->>Claude: weekday track + next subtopic
-    Claude-->>Cron: lesson (Markdown + diagrams) and 5-question quiz
+    Claude-->>Cron: lesson (Markdown + diagrams) and 3-question quiz
     Cron->>Repo: commit lesson (bot)
     Cron->>Me: open Issue → push notification
-    Me->>Cron: answer as an Issue comment
-    Cron->>Cron: check answers against the key (pass ≥ 4/5)
-    opt blank answer does not match the key
-        Cron->>Claude: is it the same answer?
+    loop each question (easy, medium, hard)
+        Me->>Cron: answer, or skip
+        opt blank answer does not match the key
+            Cron->>Claude: is it the same answer?
+        end
+        Cron->>Me: ❌ try again, or ✅ / skip + explanation and the next question
     end
-    alt pass
-        Cron->>Repo: commit my answer (as me) + update streak
-        Cron->>Me: "Passed ✅", close Issue
-    else fail
-        Cron->>Me: feedback, try again
-    end
+    Cron->>Repo: commit my answers (as me) + update streak
+    Cron->>Me: "Done ✅", close Issue
 ```
 
 1. **Daily question** ([`daily-question.yml`](.github/workflows/daily-question.yml)): picks today's track,
-   asks Claude Sonnet for a lesson and Claude Haiku for a question, checks every Mermaid diagram with
+   asks Claude Sonnet for a lesson and Claude Haiku for a 3-question quiz (easy, medium, hard), checks every Mermaid diagram with
    `mermaid-cli`, commits the lesson and opens an Issue.
 2. **Grade answer** ([`grade-answer.yml`](.github/workflows/grade-answer.yml)): runs only for the repo owner's
-   comments on open `daily` Issues. Reply with one line per question (`1 B`, `4 @Bean`). 4 of 5 correct
-   passes. Comment `/skip` if a quiz is broken.
+   comments on open `daily` Issues. Answer one question per comment (`B`, `@Bean`). A wrong answer gets ❌
+   and you try again; a right one gets ✅ and the next question. `skip` shows the answer and moves on. When every
+   question is done, the Issue closes and the answers are committed as me. Comment `/skip` if a quiz is broken.
 
 ## Weekly tracks
 

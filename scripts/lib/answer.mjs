@@ -36,18 +36,14 @@ export function sourceFile({ day, className, code }) {
   };
 }
 
-const QUIZ_SIZE = 5;
-
 function parseQuiz(text) {
-  const answers = [];
-  for (const line of text.split("\n")) {
-    const match = /^\s*q?([1-5])\s*[.):=-]?\s*(.+?)\s*$/i.exec(line);
-    if (match && answers[match[1] - 1] === undefined) answers[match[1] - 1] = match[2].replace(/^`+|`+$/g, "").trim();
-  }
-  const missing = Array.from({ length: QUIZ_SIZE }, (_, i) => i + 1).filter((n) => !answers[n - 1]);
-  return missing.length
-    ? { kind: "invalid", reason: `Missing answers for: ${missing.join(", ")}. Reply with one line per question, like \`1 B\`.` }
-    : { kind: "quiz", answers };
+  const line = text
+    .replace(/^\s*\/answer\b/i, "")
+    .replace(/```\w*/g, "")
+    .split("\n")
+    .map((part) => part.replace(/`/g, "").trim())
+    .find(Boolean);
+  return line ? { kind: "quiz", text: line } : { kind: "invalid", reason: "Empty reply. Send your answer, or `skip`." };
 }
 
 const normalizeBlank = (value) => value.replace(/`/g, "").replace(/\s+/g, "").replace(/;$/, "").toLowerCase();

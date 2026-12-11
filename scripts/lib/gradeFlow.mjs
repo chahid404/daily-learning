@@ -1,5 +1,5 @@
 import { blankMatches, choiceLetter, parseAnswer, sourceFile } from "./answer.mjs";
-import { QUIZ_PASS } from "./issue.mjs";
+import { quizQuestion } from "./issue.mjs";
 import { answerPath, computeStreak, pad3, pendingDir, renderStats, replaceStats } from "./repoFiles.mjs";
 
 const PASS_SCORE = 7;
@@ -37,27 +37,48 @@ export async function grade({ day, body, today, deps }) {
 
   const answerFile = answerPath(pending.date, day, pending.track);
   if (answer.kind === "quiz") {
-    const results = [];
-    for (const [index, item] of pending.questions.entries()) {
-      const given = answer.answers[index];
+    const { questions } = pending;
+    const state = await deps.readQuizState(day);
+    const results = [...(state.results ?? [])];
+    const index = results.length;
+    const item = questions[index];
+    const n = index + 1;
+    const text = answer.text.replace(new RegExp(`^q?${n}\\s*[.):=-]?\\s+`, "i"), "");
+    const save = (value) => ({ path: `${pendingDir(day)}/answers.json`, content: toJson(value) });
+
+    let line;
+    if (/^skip$/i.test(text)) {
+      results.push({ status: "skipped", given: null });
+      line = `**${n}.** ⏭️ Skipped. The answer is \`${item.answer}\`. ${item.explanation}`;
+    } else {
+      if (item.kind === "choice" && !choiceLetter(text)) return result("invalid", "Reply with A, B, C or D, or `skip`.");
       const correct =
         item.kind === "choice"
-          ? choiceLetter(given) === item.answer
-          : blankMatches(given, item) || (await deps.checkBlank({ prompt: item.prompt, expected: item.answer, answer: given }));
-      results.push({ item, given, correct });
+          ? choiceLetter(text) === item.answer
+          : blankMatches(text, item) || (await deps.checkBlank({ prompt: item.prompt, expected: item.answer, answer: text }));
+      if (!correct) {
+        return result("fail", `**${n}.** ❌ Not quite. Try again, or reply \`skip\` to see the answer.`);
+      }
+      results.push({ status: "correct", given: text });
+      line = `**${n}.** ✅ Correct. ${item.explanation}`;
     }
-    const score = results.filter((r) => r.correct).length;
-    const wrong = results.flatMap((r, i) => (r.correct ? [] : [i + 1]));
-    if (score < QUIZ_PASS) {
-      return result("fail", `Score: ${score}/${results.length}. Wrong: ${wrong.join(", ")}. Read the lesson again and reply with all ${results.length} answers.`);
+
+    if (results.length < questions.length) {
+      return result("partial", `${line}\n\n${quizQuestion(questions, results.length)}`, [save({ results })]);
     }
-    const review = results.map(({ item, given, correct }, i) =>
-      `### ${i + 1}. ${correct ? "✅" : "❌"}\n\n${item.prompt}\n\n${item.choices ? item.choices.map((c, j) => `- **${"ABCD"[j]}.** ${c}`).join("\n") + "\n\n" : ""}Your answer: \`${given}\` · Correct: \`${item.answer}\`\n\n${item.explanation}`,
-    );
-    const markdown = [`# Day ${pad3(pending.day)} · ${pending.title}`, `Score: ${score}/${results.length}`, ...review].join("\n\n") + "\n";
-    const explanations = results.map(({ item, correct }, i) => `${i + 1}. ${correct ? "✅" : "❌"} \`${item.answer}\`: ${item.explanation}`).join("\n");
-    return finish("passed", [{ path: answerFile, content: markdown }], [], "Passed ✅", `\n\nScore: ${score}/${results.length}\n\n${explanations}`);
+    const correctCount = results.filter((r) => r.status === "correct").length;
+    if (!correctCount) return finish("skipped", [], [], `${line}\n\nAll questions skipped. Day closed.`);
+    const review = questions.map((q, i) => {
+      const r = results[i];
+      const choices = q.choices ? q.choices.map((c, j) => `- **${"ABCD"[j]}.** ${c}`).join("\n") + "\n\n" : "";
+      const outcome = r.status === "correct" ? `✅ \`${r.given}\`` : "⏭️ Skipped";
+      return `### ${i + 1}. ${outcome}\n\n${q.prompt}\n\n${choices}Answer: \`${q.answer}\`\n\n${q.explanation}`;
+    });
+    const score = `${correctCount}/${questions.length} correct`;
+    const markdown = [`# Day ${pad3(pending.day)} · ${pending.title}`, score, ...review].join("\n\n") + "\n";
+    return finish("passed", [{ path: answerFile, content: markdown }], [], `${line}\n\nDone ✅`, ` · ${score}`);
   }
+
   if (answer.kind === "code") {
     const source = sourceFile({ day, className: pending.className, code: answer.code });
     const { passed, output } = await deps.runTests({ day, className: pending.className, source });

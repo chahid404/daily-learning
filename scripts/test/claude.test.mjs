@@ -13,7 +13,7 @@ function fakeClient({ create = [], parse = [] }) {
 
 const choice = (answer = "B") => ({ kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], answer, accepted: [], explanation: "e" });
 const blank = { kind: "blank", prompt: "x = ____;", choices: null, answer: "1", accepted: [], explanation: "e" };
-const quiz = (questions = [choice(), choice(), choice(), blank, blank]) => ({ title: "t", summary: "s", questions });
+const quiz = (questions = [choice(), choice(), blank]) => ({ title: "t", summary: "s", questions });
 const parsed = (parsed_output) => ({ stop_reason: "end_turn", parsed_output });
 
 test("writeLesson sends Sonnet fallback settings and joins text blocks", async () => {
@@ -43,22 +43,22 @@ test("refusal rejects with RefusalError", async () => {
 const quizInput = { track: "kafka", subtopic: "x", lesson: "l" };
 const writeWith = (output) => writeQuiz(fakeClient({ parse: [parsed(output)] }), quizInput);
 
-test("writeQuiz accepts 3 choice and 2 blank questions and uppercases the letter", async () => {
-  const client = fakeClient({ parse: [parsed(quiz([choice("b"), choice(), choice(), blank, blank]))] });
+test("writeQuiz accepts choice, choice, blank questions and keeps the answer on the shuffled choice", async () => {
+  const client = fakeClient({ parse: [parsed(quiz([choice("b"), choice(), blank]))] });
   const result = await writeQuiz(client, quizInput);
   assert.equal(result.type, "quiz");
-  assert.equal(result.questions[0].answer, "B");
+  for (const item of result.questions.slice(0, 2)) assert.equal(item.choices["ABCD".indexOf(item.answer)], "b");
   assert.equal(client.calls.parse[0].model, "claude-haiku-5-5");
 });
 
 test("writeQuiz rejects a wrong order or count", async () => {
-  await assert.rejects(writeWith(quiz([choice(), choice(), blank, blank, blank])), /3 choice then 2 blank/);
-  await assert.rejects(writeWith(quiz([choice(), choice(), choice(), blank])), /3 choice then 2 blank/);
+  await assert.rejects(writeWith(quiz([choice(), blank, blank])), /choice, choice, blank/);
+  await assert.rejects(writeWith(quiz([choice(), choice(), blank, blank])), /choice, choice, blank/);
 });
 
 test("writeQuiz rejects a bad choice or a blank without a gap", async () => {
-  await assert.rejects(writeWith(quiz([choice("E"), choice(), choice(), blank, blank])), /Question 1/);
-  await assert.rejects(writeWith(quiz([choice(), choice(), choice(), blank, { ...blank, prompt: "no gap" }])), /Question 5/);
+  await assert.rejects(writeWith(quiz([choice("E"), choice(), blank])), /Question 1/);
+  await assert.rejects(writeWith(quiz([choice(), choice(), { ...blank, prompt: "no gap" }])), /Question 3/);
 });
 
 test("writeQuiz truncates a long title to 60 characters", async () => {
