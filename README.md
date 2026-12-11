@@ -17,16 +17,16 @@ A passed answer becomes a commit in this repo.
 ## Progress
 
 <!-- stats:start -->
-Streak: 0
+Streak: 1
 
-Days passed: 0
+Days passed: 1
 
 - kafka: 0
 - spring-boot: 0
 - data-structures: 0
 - algorithms: 0
 - system-design: 0
-- design-patterns: 0
+- design-patterns: 1
 - microservices: 0
 <!-- stats:end -->
 
