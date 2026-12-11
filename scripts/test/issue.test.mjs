@@ -22,8 +22,8 @@ test("code question body has lesson link first, then signature and /skip", () =>
   assert.ok(body.indexOf("https://example.test/lesson.md") < body.indexOf("QUESTION"));
   assert.ok(body.indexOf("SUMMARY") < body.indexOf("QUESTION"));
   assert.ok(body.includes("int add(int a, int b)"));
-  assert.ok(body.includes("```java"));
-  assert.ok(body.includes("You cannot add imports"));
+  assert.ok(body.includes("``` code block"));
+  assert.ok(body.includes("or the full class with your own imports"));
   assert.ok(body.includes("/skip"));
 });
 

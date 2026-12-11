@@ -17,7 +17,7 @@ test("code answer accepts ```Java and CRLF", () => {
 });
 
 test("code answer without a block is invalid", () => {
-  assert.deepEqual(parseAnswer("just words", "code"), { kind: "invalid", reason: "No java code block found" });
+  assert.equal(parseAnswer("just words", "code").kind, "invalid");
 });
 
 test("short theory answer is invalid", () => {
@@ -36,4 +36,19 @@ test("sourceFile builds path, package and class", () => {
   assert.match(content, /import java\.util\.\*;/);
   assert.match(content, /import java\.util\.stream\.\*;/);
   assert.match(content, /public class LruCache \{\nint get\(int k\)\{return 0;\}\n\}/);
+});
+
+test("code answer accepts a fence without a language and code on the fence line", () => {
+  assert.deepEqual(parseAnswer("/answer\n\n``` int a() { return 1; }\n```", "code"), { kind: "code", code: "int a() { return 1; }" });
+  assert.deepEqual(parseAnswer("/answer\n```\n\n\nint a() { return 1; }\n```", "code"), { kind: "code", code: "int a() { return 1; }" });
+});
+
+test("code answer without a fence uses the comment text", () => {
+  assert.deepEqual(parseAnswer("`int a() { return 1; }", "code"), { kind: "code", code: "int a() { return 1; }" });
+});
+
+test("sourceFile keeps a full class and its imports", () => {
+  const code = "package x.y;\nimport java.net.URLEncoder;\n\npublic final class QueryBuilder {\n}";
+  const { content } = sourceFile({ day: 1, className: "QueryBuilder", code });
+  assert.equal(content, "package daily.day001;\n\nimport java.net.URLEncoder;\n\npublic final class QueryBuilder {\n}\n");
 });

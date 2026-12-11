@@ -6,8 +6,8 @@ export function parseAnswer(body, type) {
   const text = body.replace(/\r\n/g, "\n");
   if (text.split("\n")[0].trim().toLowerCase() === "/skip") return { kind: "skip" };
   if (type === "code") {
-    const block = text.match(/```java[ \t]*\n([\s\S]*?)\n?```/i);
-    return block ? { kind: "code", code: block[1] } : { kind: "invalid", reason: "No java code block found" };
+    const code = extractCode(text);
+    return code ? { kind: "code", code } : { kind: "invalid", reason: "No Java code found. Put your method or class in a ``` block." };
   }
   const trimmed = text.trim();
   return trimmed.length < MIN_THEORY_LENGTH
@@ -15,9 +15,22 @@ export function parseAnswer(body, type) {
     : { kind: "theory", text: trimmed };
 }
 
+// Phone keyboards often drop the language tag, put code on the fence line, or skip the fence entirely.
+function extractCode(text) {
+  const fenced = text.match(/```(?:java\b)?([\s\S]*?)```/i);
+  const code = fenced ? fenced[1] : text.replace(/^\s*\/answer[^\n]*/i, "").replace(/^`+|`+$/g, "");
+  const trimmed = code.trim();
+  return trimmed.includes("{") ? trimmed : null;
+}
+
 export function sourceFile({ day, className, code }) {
+  const path = `src/main/java/daily/day${pad3(day)}/${className}.java`;
+  const pkg = `package ${javaPackage(day)};`;
+  if (new RegExp(`\\b(class|record|interface|enum)\\s+${className}\\b`).test(code)) {
+    return { path, content: `${pkg}\n\n${code.replace(/^\s*package\s+[\w.]+\s*;\s*/m, "")}\n` };
+  }
   return {
-    path: `src/main/java/daily/day${pad3(day)}/${className}.java`,
-    content: `package ${javaPackage(day)};\n\nimport java.util.*;\nimport java.util.stream.*;\n\npublic class ${className} {\n${code}\n}\n`,
+    path,
+    content: `${pkg}\n\nimport java.util.*;\nimport java.util.stream.*;\n\npublic class ${className} {\n${code}\n}\n`,
   };
 }
