@@ -1,1 +1,12 @@
-[]
+[
+  {
+    "day": 1,
+    "date": "2026-12-11",
+    "track": "design-patterns",
+    "subtopic": "builder",
+    "round": 1,
+    "type": "code",
+    "status": "open",
+    "passedOn": null
+  }
+]

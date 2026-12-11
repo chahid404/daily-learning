@@ -1,0 +1,15 @@
+{
+  "type": "code",
+  "title": "Build a query string with optional parameters",
+  "question": "Implement the static method `buildQuery` in class `QueryBuilder`. It takes a `path` and a `Map<String, String>` of parameters, and returns the path followed by a query string.\n\nRules:\n- Skip entries whose value is `null`.\n- Sort the remaining keys alphabetically.\n- Join entries as `key=value` with `&`, and start the query with `?`.\n- If no entries remain, return the path unchanged.\n- Only `java.util.*` and `java.util.stream.*` may be imported.\n\nExample: `buildQuery(\"/orders\", {sort=date, coupon=null, customer=u7})` returns `/orders?customer=u7&sort=date`.",
+  "summary": "Builder replaces positional arguments with named, optional steps.\nValidation and defensive copies happen once, in build(), and the product stays immutable.\nUse Builder for many optional fields or cross-field rules, and a constructor or record otherwise.",
+  "rubric": null,
+  "className": "QueryBuilder",
+  "methodSignature": "public static String buildQuery(String path, Map<String, String> params)",
+  "junitTest": "import org.junit.jupiter.api.Test;\nimport java.util.*;\nimport static org.junit.jupiter.api.Assertions.*;\n\npublic class QueryBuilderTest {\n    @Test\n    void noParamsReturnsPathOnly() {\n        assertEquals(\"/orders\", QueryBuilder.buildQuery(\"/orders\", new HashMap<>()));\n    }\n\n    @Test\n    void sortsKeysAndSkipsNulls() {\n        Map<String, String> p = new HashMap<>();\n        p.put(\"sort\", \"date\");\n        p.put(\"coupon\", null);\n        p.put(\"customer\", \"u7\");\n        assertEquals(\"/orders?customer=u7&sort=date\", QueryBuilder.buildQuery(\"/orders\", p));\n    }\n\n    @Test\n    void allNullValuesReturnsPathOnly() {\n        Map<String, String> p = new HashMap<>();\n        p.put(\"x\", null);\n        assertEquals(\"/a\", QueryBuilder.buildQuery(\"/a\", p));\n    }\n}",
+  "day": 1,
+  "date": "2026-12-11",
+  "track": "design-patterns",
+  "subtopic": "builder",
+  "round": 1
+}
