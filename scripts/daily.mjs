@@ -59,7 +59,11 @@ export async function runDaily({ now, client, check, fetchNews, repoRoot, tempDi
   const pending = pendingDir(day);
   files.set(`${pending}/question.json`, JSON.stringify({ ...question, day, date: today, track, subtopic, round }, null, 2) + "\n");
   if (question.type === "code") {
-    const junit = question.junitTest.replace(/^\s*package\s+[\w.]+\s*;/m, `package ${javaPackage(day)};`);
+    const packageLine = `package ${javaPackage(day)};`;
+    const packagePattern = /^\s*package\s+[\w.]+\s*;/m;
+    const junit = packagePattern.test(question.junitTest)
+      ? question.junitTest.replace(packagePattern, packageLine)
+      : `${packageLine}\n\n${question.junitTest}`;
     files.set(`${pending}/${question.className}Test.java`, junit);
   }
   const entry = { day, date: today, track, subtopic, round, type: question.type, status: "open", passedOn: null };

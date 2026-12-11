@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cp, mkdtemp, readFile, access } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, access, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { runDaily } from "../daily.mjs";
@@ -13,7 +13,7 @@ const codeQuestion = {
   junitTest: "package wrong.pkg;\n\nclass AdderTest {}\n",
 };
 
-function fakeClient({ failLesson = false } = {}) {
+function fakeClient({ failLesson = false, question = codeQuestion } = {}) {
   return {
     beta: {
       messages: {
@@ -23,14 +23,15 @@ function fakeClient({ failLesson = false } = {}) {
         },
       },
     },
-    messages: { parse: async () => ({ stop_reason: "end_turn", parsed_output: codeQuestion }) },
+    messages: { parse: async () => ({ stop_reason: "end_turn", parsed_output: question }) },
   };
 }
 
 async function tempRepo() {
   const repoRoot = await mkdtemp(path.join(os.tmpdir(), "daily-repo-"));
-  await cp(".daily", path.join(repoRoot, ".daily"), { recursive: true });
-  await cp("topics.yml", path.join(repoRoot, "topics.yml"));
+  await mkdir(path.join(repoRoot, ".daily"));
+  await writeFile(path.join(repoRoot, ".daily/history.json"), "[]\n");
+  await writeFile(path.join(repoRoot, "topics.yml"), "spring-boot:\n  - auto-configuration\n  - starters\n");
   const tempDir = await mkdtemp(path.join(os.tmpdir(), "daily-tmp-"));
   return { repoRoot, tempDir };
 }
@@ -62,4 +63,12 @@ test("a Claude failure leaves history unchanged and writes nothing", async () =>
   await assert.rejects(runDaily({ ...deps, client: fakeClient({ failLesson: true }), repoRoot, tempDir }), /boom/);
   assert.equal(await readFile(path.join(repoRoot, ".daily/history.json"), "utf8"), "[]\n");
   await assert.rejects(access(path.join(tempDir, "issue-title.txt")));
+});
+
+test("a junit test without a package line gets the daily package prepended", async () => {
+  const { repoRoot, tempDir } = await tempRepo();
+  const question = { ...codeQuestion, junitTest: "class AdderTest {}\n" };
+  await runDaily({ ...deps, client: fakeClient({ question }), repoRoot, tempDir });
+  const junit = await readFile(path.join(repoRoot, ".daily/pending/day-001/AdderTest.java"), "utf8");
+  assert.equal(junit, "package daily.day001;\n\nclass AdderTest {}\n");
 });
