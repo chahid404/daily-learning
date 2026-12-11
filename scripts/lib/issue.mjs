@@ -14,7 +14,11 @@ const LEVELS = ["Easy", "Medium", "Hard"];
 
 export function quizQuestion(questions, index) {
   const item = questions[index];
-  const level = questions.length === LEVELS.length ? ` · ${LEVELS[index]}` : "";
+  const level = item.reviewId
+    ? ` · Review · from day ${pad3(item.fromDay)}`
+    : !item.fromDay && questions.filter((q) => !q.fromDay).length === LEVELS.length
+      ? ` · ${LEVELS[index]}`
+      : "";
   const choices = item.choices ? `\n\n${item.choices.map((choice, i) => `- **${LETTERS[i]}.** ${choice}`).join("\n")}` : "";
   const how = item.kind === "choice" ? "Reply with A, B, C or D." : "Reply with the missing text.";
   return `### Question ${index + 1} of ${questions.length}${level}\n\n${item.prompt}${choices}\n\n${how} Or reply \`skip\` to see the answer.`;

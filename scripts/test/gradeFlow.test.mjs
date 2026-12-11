@@ -17,6 +17,7 @@ function makeDeps(pending, { score = 8, passed = true, output = "boom", blankOk 
     runTests: async () => ({ passed, output }),
     checkBlank: async () => blankOk,
     readQuizState: async () => state,
+    readReview: async () => [],
   };
 }
 const run = (pending, body, deps, today = pending.date) => grade({ day: 5, body, today, deps: deps ?? makeDeps(pending) });
@@ -84,7 +85,9 @@ const quizPending = { day: 5, date: "2026-12-11", track: "spring-boot", type: "q
 
 const stateOf = (r) => JSON.parse(r.writes.find((w) => w.path.endsWith("answers.json")).content);
 const at = (results) => makeDeps(quizPending, { state: { results } });
-const correct = (given) => ({ status: "correct", given });
+const correct = (given, missed = false) => ({ status: "correct", given, missed });
+const skippedR = { status: "skipped", given: null, missed: true };
+const reviewOf = (r) => JSON.parse(r.writes.find((w) => w.path === ".daily/review.json").content);
 
 test("right answer to question 1 saves it and sends question 2", async () => {
   const r = await run(quizPending, "a");
@@ -94,11 +97,40 @@ test("right answer to question 1 saves it and sends question 2", async () => {
   assert.deepEqual(stateOf(r), { results: [correct("a")] });
 });
 
-test("wrong answer replies try again and writes nothing", async () => {
+test("first wrong answer saves missed and returns missed", async () => {
   const r = await run(quizPending, "C");
-  assert.equal(r.status, "fail");
+  assert.equal(r.status, "missed");
   assert.match(r.reply, /❌ Not quite\. Try again, or reply `skip`/);
+  assert.deepEqual(stateOf(r), { results: [], missed: true });
+});
+
+test("second wrong answer writes nothing", async () => {
+  const r = await run(quizPending, "C", makeDeps(quizPending, { state: { results: [], missed: true } }));
+  assert.equal(r.status, "fail");
   assert.deepEqual(r.writes, []);
+});
+
+test("right answer after a miss records missed true and clears the flag", async () => {
+  const r = await run(quizPending, "A", makeDeps(quizPending, { state: { results: [], missed: true } }));
+  assert.deepEqual(stateOf(r), { results: [correct("A", true)] });
+});
+
+test("finishing a day writes review.json and misses in history", async () => {
+  const r = await run(quizPending, "skip", at([correct("A"), correct("B")]));
+  assert.equal(r.status, "pass");
+  assert.equal(historyOf(r)[0].misses, 1);
+  assert.deepEqual(reviewOf(r).map((i) => [i.id, i.dueDate, i.stage]), [["d5q3", "2026-12-14", 1]]);
+});
+
+test("old state without missed still finishes", async () => {
+  const r = await run(quizPending, "bean", makeDeps(quizPending, { state: { results: [{ status: "correct", given: "A" }, { status: "correct", given: "B" }] } }));
+  assert.equal(r.status, "pass");
+  assert.equal(historyOf(r)[0].misses, 0);
+});
+
+test("/skip on a quiz writes no review file", async () => {
+  const r = await run(quizPending, "/skip");
+  assert.ok(!r.writes.some((w) => w.path === ".daily/review.json"));
 });
 
 test("a non-letter reply to a choice question is invalid", async () => {
@@ -110,7 +142,7 @@ test("skip shows the answer and explanation, then the next question", async () =
   assert.equal(r.status, "partial");
   assert.match(r.reply, /\*\*2\.\*\* ⏭️ Skipped\. The answer is `B`\. why/);
   assert.match(r.reply, /### Question 3 of 3 · Hard/);
-  assert.deepEqual(stateOf(r).results[1], { status: "skipped", given: null });
+  assert.deepEqual(stateOf(r).results[1], skippedR);
 });
 
 test("a number prefix for the current question is ignored", async () => {
@@ -118,7 +150,7 @@ test("a number prefix for the current question is ignored", async () => {
 });
 
 test("last right answer finishes the day as passed with a review file", async () => {
-  const r = await run(quizPending, "bean", at([correct("A"), { status: "skipped", given: null }]));
+  const r = await run(quizPending, "bean", at([correct("A"), skippedR]));
   assert.equal(r.status, "pass");
   assert.match(r.reply, /Done ✅ \(streak \d+\) · 2\/3 correct/);
   assert.equal(historyOf(r)[0].status, "passed");
@@ -127,8 +159,7 @@ test("last right answer finishes the day as passed with a review file", async ()
 });
 
 test("skipping every question closes the day as skipped", async () => {
-  const skipped = { status: "skipped", given: null };
-  const r = await run(quizPending, "skip", at([skipped, skipped]));
+  const r = await run(quizPending, "skip", at([skippedR, skippedR]));
   assert.equal(r.status, "skip");
   assert.equal(historyOf(r)[0].status, "skipped");
 });

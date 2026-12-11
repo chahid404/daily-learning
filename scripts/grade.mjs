@@ -7,6 +7,7 @@ import { grade } from "./lib/gradeFlow.mjs";
 import { parseDayFromTitle } from "./lib/issue.mjs";
 import { runTests } from "./lib/javaRunner.mjs";
 import { lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
+import { REVIEW_FILE } from "./lib/review.mjs";
 import { tunisDate } from "./lib/schedule.mjs";
 
 const writeInRepo = async (repoRoot, file, content) => {
@@ -27,6 +28,7 @@ function repoDeps(repoRoot, client) {
       }
     },
     readHistory: () => readJson(".daily/history.json"),
+    readReview: () => readJson(REVIEW_FILE).catch((error) => (error.code === "ENOENT" ? [] : Promise.reject(error))),
     readQuizState: async (day) => {
       try {
         return await readJson(`${pendingDir(day)}/answers.json`);

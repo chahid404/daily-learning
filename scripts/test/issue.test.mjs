@@ -48,3 +48,10 @@ test("quizQuestion asks for the missing text on a blank", () => {
   assert.ok(q.includes("Reply with the missing text."));
   assert.ok(!q.includes("Easy"));
 });
+
+test("review question shows Review · from day 004", () => {
+  const choice = { kind: "choice", prompt: "Pick", choices: ["w", "x", "y", "z"] };
+  const questions = [choice, choice, choice, { ...choice, reviewId: "d4q2", fromDay: 4 }];
+  assert.ok(quizQuestion(questions, 3).includes("### Question 4 of 4 · Review · from day 004"));
+  assert.ok(quizQuestion(questions, 1).includes("### Question 2 of 4 · Medium"));
+});

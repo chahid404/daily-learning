@@ -1,5 +1,6 @@
 import { blankMatches, choiceLetter, parseAnswer, sourceFile } from "./answer.mjs";
 import { quizQuestion } from "./issue.mjs";
+import { REVIEW_FILE, updateReview } from "./review.mjs";
 import { answerPath, computeStreak, pad3, pendingDir, renderStats, replaceStats } from "./repoFiles.mjs";
 
 const PASS_SCORE = 7;
@@ -39,9 +40,9 @@ export async function grade({ day, body, today, deps }) {
   if (answer.kind === "why") return why(day, pending, answer, deps);
 
   const history = await deps.readHistory();
-  const finish = async (status, extraWrites, moves, reply, detail = "") => {
+  const finish = async (status, extraWrites, moves, reply, detail = "", entryFields = {}) => {
     const updated = history.map((entry) =>
-      entry.day === day ? { ...entry, status, passedOn: status === "passed" ? today : null } : entry,
+      entry.day === day ? { ...entry, ...entryFields, status, passedOn: status === "passed" ? today : null } : entry,
     );
     const writes = [...extraWrites, { path: HISTORY_FILE, content: toJson(updated) }];
     if (status === "passed") {
@@ -58,6 +59,7 @@ export async function grade({ day, body, today, deps }) {
   if (answer.kind === "quiz") {
     const { questions } = pending;
     const state = await deps.readQuizState(day);
+    const missedBefore = state.missed === true;
     const results = [...(state.results ?? [])];
     const index = results.length;
     const item = questions[index];
@@ -67,7 +69,7 @@ export async function grade({ day, body, today, deps }) {
 
     let line;
     if (/^skip$/i.test(text)) {
-      results.push({ status: "skipped", given: null });
+      results.push({ status: "skipped", given: null, missed: true });
       line = `**${n}.** ⏭️ Skipped. The answer is \`${item.answer}\`. ${item.explanation}`;
     } else {
       if (item.kind === "choice" && !choiceLetter(text)) return result("invalid", "Reply with A, B, C or D, or `skip`.");
@@ -76,9 +78,10 @@ export async function grade({ day, body, today, deps }) {
           ? choiceLetter(text) === item.answer
           : blankMatches(text, item) || (await deps.checkBlank({ prompt: item.prompt, expected: item.answer, answer: text }));
       if (!correct) {
-        return result("fail", `**${n}.** ❌ Not quite. Try again, or reply \`skip\` to see the answer.`);
+        const reply = `**${n}.** ❌ Not quite. Try again, or reply \`skip\` to see the answer.`;
+        return missedBefore ? result("fail", reply) : result("missed", reply, [save({ results, missed: true })]);
       }
-      results.push({ status: "correct", given: text });
+      results.push({ status: "correct", given: text, missed: missedBefore });
       line = `**${n}.** ✅ Correct. ${item.explanation}`;
     }
 
@@ -86,7 +89,12 @@ export async function grade({ day, body, today, deps }) {
       return result("partial", `${line}\n\n${quizQuestion(questions, results.length)}`, [save({ results })]);
     }
     const correctCount = results.filter((r) => r.status === "correct").length;
-    if (!correctCount) return finish("skipped", [], [], `${line}\n\nAll questions skipped. Day closed.`);
+    const misses = results.filter((r) => r.missed === true).length;
+    const reviewWrite = {
+      path: REVIEW_FILE,
+      content: toJson(updateReview(await deps.readReview(), { day, date: today, track: pending.track, questions, results })),
+    };
+    if (!correctCount) return finish("skipped", [reviewWrite], [], `${line}\n\nAll questions skipped. Day closed.`, "", { misses });
     const review = questions.map((q, i) => {
       const r = results[i];
       const choices = q.choices ? q.choices.map((c, j) => `- **${"ABCD"[j]}.** ${c}`).join("\n") + "\n\n" : "";
@@ -95,7 +103,7 @@ export async function grade({ day, body, today, deps }) {
     });
     const score = `${correctCount}/${questions.length} correct`;
     const markdown = [`# Day ${pad3(pending.day)} · ${pending.title}`, score, ...review].join("\n\n") + "\n";
-    return finish("passed", [{ path: answerFile, content: markdown }], [], `${line}\n\nDone ✅`, ` · ${score}`);
+    return finish("passed", [{ path: answerFile, content: markdown }, reviewWrite], [], `${line}\n\nDone ✅`, ` · ${score}`, { misses });
   }
 
   if (answer.kind === "code") {

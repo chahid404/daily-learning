@@ -63,3 +63,13 @@ test("a Claude failure leaves history unchanged and writes nothing", async () =>
   assert.equal(await readFile(path.join(repoRoot, ".daily/history.json"), "utf8"), "[]\n");
   await assert.rejects(access(path.join(tempDir, "issue-title.txt")));
 });
+
+test("due review items are appended after the 3 new questions", async () => {
+  const { repoRoot, tempDir } = await tempRepo();
+  const reviewQ = { kind: "choice", prompt: "old", choices: ["a", "b", "c", "d"], answer: "B", accepted: [], explanation: "e" };
+  await writeFile(path.join(repoRoot, ".daily/review.json"), JSON.stringify([{ id: "d1q2", fromDay: 1, track: "kafka", question: reviewQ, dueDate: "2026-12-14", stage: 1 }]));
+  await runDaily({ ...deps, client: fakeClient(), repoRoot, tempDir });
+  const question = JSON.parse(await readFile(path.join(repoRoot, ".daily/pending/day-001/question.json"), "utf8"));
+  assert.equal(question.questions.length, 4);
+  assert.deepEqual([question.questions[3].reviewId, question.questions[3].fromDay, question.questions[3].prompt], ["d1q2", 1, "old"]);
+});

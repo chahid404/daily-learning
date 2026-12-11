@@ -1,5 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
@@ -7,6 +7,7 @@ import { asciiDiagrams, fixDiagrams, writeLesson, writeQuiz } from "./lib/claude
 import { issueBody, issueTitle } from "./lib/issue.mjs";
 import { checkWithMmdc, embedDiagrams, ensureDiagrams, renderWithMmdc } from "./lib/mermaid.mjs";
 import { lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
+import { REVIEW_FILE, pickDue } from "./lib/review.mjs";
 import { nextDayNumber, nextSubtopic, trackFor, tunisDate } from "./lib/schedule.mjs";
 
 const NEWS_FEED = "https://spring.io/blog.atom";
@@ -35,6 +36,26 @@ export async function fetchSpringNews() {
   }
 }
 
+async function readReview(repoRoot) {
+  try {
+    return JSON.parse(await readFile(path.join(repoRoot, REVIEW_FILE), "utf8"));
+  } catch (error) {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  }
+}
+
+async function openReviewIds(repoRoot) {
+  const dir = path.join(repoRoot, ".daily/pending");
+  const days = await readdir(dir).catch(() => []);
+  const ids = new Set();
+  for (const name of days) {
+    const pending = JSON.parse(await readFile(path.join(dir, name, "question.json"), "utf8").catch(() => "{}"));
+    for (const item of pending.questions ?? []) if (item.reviewId) ids.add(item.reviewId);
+  }
+  return ids;
+}
+
 export async function runDaily({ now, client, check, render, fetchNews, repoRoot, tempDir, repository }) {
   const today = tunisDate(now);
   const track = trackFor(today);
@@ -52,6 +73,8 @@ export async function runDaily({ now, client, check, render, fetchNews, repoRoot
     askAscii: (md) => asciiDiagrams(client, md),
   });
   const question = await writeQuiz(client, { track, subtopic, lesson });
+  const due = pickDue(await readReview(repoRoot), today, await openReviewIds(repoRoot));
+  question.questions.push(...due.map((item) => ({ ...item.question, reviewId: item.id, fromDay: item.fromDay, track: item.track })));
 
   const files = new Map();
   const lessonFile = lessonPath(track, day, subtopic);
