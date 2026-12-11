@@ -208,3 +208,33 @@ test("why on a non-quiz day replies quiz days only", async () => {
   const r = await run(theory, "/why");
   assert.deepEqual([r.status, r.reply], ["why", "`/why` works on quiz days only."]);
 });
+
+const explainQ = { kind: "explain", prompt: "Explain X", choices: null, answer: "", accepted: [], explanation: "e", rubric: "r", modelAnswer: "M" };
+const explainPending = { ...quizPending, questions: [choiceQ("A"), choiceQ("B"), explainQ] };
+const explainDeps = (score, state = { results: [correct("A"), correct("B")] }) => {
+  const calls = [];
+  const deps = { ...makeDeps(explainPending, { state }), gradeTheory: async (input) => (calls.push(input), { score, feedback: "Say more about Z." }) };
+  return { deps, calls };
+};
+
+test("explain uses the full reply", async () => {
+  const { deps, calls } = explainDeps(8);
+  const r = await run(explainPending, "A.\nB.", deps);
+  assert.equal(r.status, "pass");
+  assert.deepEqual(calls[0], { question: "Explain X", rubric: "r", answer: "A.\nB." });
+});
+
+test("explain under 7 shows score and hint, not the model answer", async () => {
+  const { deps } = explainDeps(6);
+  const r = await run(explainPending, "A short answer.", deps);
+  assert.equal(r.status, "missed");
+  assert.match(r.reply, /❌ Score: 6\/10\. Hint: Say more about Z\./);
+  assert.ok(!r.reply.includes("M"));
+});
+
+test("skip on explain shows the model answer", async () => {
+  const { deps } = explainDeps(0);
+  const r = await run(explainPending, "skip", deps);
+  assert.match(r.reply, /⏭️ Skipped\. A good answer: M/);
+  assert.ok(r.writes.find((w) => w.path.startsWith("answers/")).content.includes("Answer: M"));
+});

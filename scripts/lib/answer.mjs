@@ -39,13 +39,12 @@ export function sourceFile({ day, className, code }) {
 }
 
 function parseQuiz(text) {
-  const line = text
-    .replace(/^\s*\/answer\b/i, "")
-    .replace(/```\w*/g, "")
+  const full = text.replace(/^\s*\/answer\b/i, "").replace(/```\w*/g, "").trim();
+  const line = full
     .split("\n")
     .map((part) => part.replace(/`/g, "").trim())
     .find(Boolean);
-  return line ? { kind: "quiz", text: line } : { kind: "invalid", reason: "Empty reply. Send your answer, or `skip`." };
+  return line ? { kind: "quiz", text: line, full } : { kind: "invalid", reason: "Empty reply. Send your answer, or `skip`." };
 }
 
 const normalizeBlank = (value) => value.replace(/`/g, "").replace(/\s+/g, "").replace(/;$/, "").toLowerCase();

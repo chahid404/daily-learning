@@ -55,3 +55,8 @@ test("review question shows Review · from day 004", () => {
   assert.ok(quizQuestion(questions, 3).includes("### Question 4 of 4 · Review · from day 004"));
   assert.ok(quizQuestion(questions, 1).includes("### Question 2 of 4 · Medium"));
 });
+
+test("explain question asks for 2–3 sentences", () => {
+  const q = quizQuestion([{ kind: "explain", prompt: "Explain X", choices: null }], 0);
+  assert.ok(q.includes("Reply in 2–3 sentences."));
+});

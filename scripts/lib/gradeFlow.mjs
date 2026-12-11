@@ -70,15 +70,22 @@ export async function grade({ day, body, today, deps }) {
     let line;
     if (/^skip$/i.test(text)) {
       results.push({ status: "skipped", given: null, missed: true });
-      line = `**${n}.** ⏭️ Skipped. The answer is \`${item.answer}\`. ${item.explanation}`;
+      line =
+        item.kind === "explain"
+          ? `**${n}.** ⏭️ Skipped. A good answer: ${item.modelAnswer}`
+          : `**${n}.** ⏭️ Skipped. The answer is \`${item.answer}\`. ${item.explanation}`;
     } else {
       if (item.kind === "choice" && !choiceLetter(text)) return result("invalid", "Reply with A, B, C or D, or `skip`.");
-      const correct =
-        item.kind === "choice"
-          ? choiceLetter(text) === item.answer
-          : blankMatches(text, item) || (await deps.checkBlank({ prompt: item.prompt, expected: item.answer, answer: text }));
+      let wrongReply = `**${n}.** ❌ Not quite. Try again, or reply \`skip\` to see the answer.`;
+      let correct;
+      if (item.kind === "choice") correct = choiceLetter(text) === item.answer;
+      else if (item.kind === "explain") {
+        const { score, feedback } = await deps.gradeTheory({ question: item.prompt, rubric: item.rubric, answer: answer.full });
+        correct = score >= PASS_SCORE;
+        wrongReply = `**${n}.** ❌ Score: ${score}/10. Hint: ${feedback} Try again, or reply \`skip\` to see a good answer.`;
+      } else correct = blankMatches(text, item) || (await deps.checkBlank({ prompt: item.prompt, expected: item.answer, answer: text }));
       if (!correct) {
-        const reply = `**${n}.** ❌ Not quite. Try again, or reply \`skip\` to see the answer.`;
+        const reply = wrongReply;
         return missedBefore ? result("fail", reply) : result("missed", reply, [save({ results, missed: true })]);
       }
       results.push({ status: "correct", given: text, missed: missedBefore });
@@ -99,7 +106,8 @@ export async function grade({ day, body, today, deps }) {
       const r = results[i];
       const choices = q.choices ? q.choices.map((c, j) => `- **${"ABCD"[j]}.** ${c}`).join("\n") + "\n\n" : "";
       const outcome = r.status === "correct" ? `✅ \`${r.given}\`` : "⏭️ Skipped";
-      return `### ${i + 1}. ${outcome}\n\n${q.prompt}\n\n${choices}Answer: \`${q.answer}\`\n\n${q.explanation}`;
+      const expected = q.kind === "explain" ? q.modelAnswer : `\`${q.answer}\``;
+      return `### ${i + 1}. ${outcome}\n\n${q.prompt}\n\n${choices}Answer: ${expected}\n\n${q.explanation}`;
     });
     const score = `${correctCount}/${questions.length} correct`;
     const markdown = [`# Day ${pad3(pending.day)} · ${pending.title}`, score, ...review].join("\n\n") + "\n";

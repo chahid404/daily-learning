@@ -54,8 +54,8 @@ test("sourceFile keeps a full class and its imports", () => {
 });
 
 test("quiz reply keeps the first line without fences or backticks", () => {
-  assert.deepEqual(parseAnswer("/answer\n```\n`new TreeMap<>(params)`\n```", "quiz"), { kind: "quiz", text: "new TreeMap<>(params)" });
-  assert.deepEqual(parseAnswer("b\nbecause", "quiz"), { kind: "quiz", text: "b" });
+  assert.deepEqual(parseAnswer("/answer\n```\n`new TreeMap<>(params)`\n```", "quiz"), { kind: "quiz", text: "new TreeMap<>(params)", full: "`new TreeMap<>(params)`" });
+  assert.deepEqual(parseAnswer("b\nbecause", "quiz"), { kind: "quiz", text: "b", full: "b\nbecause" });
 });
 
 test("empty quiz reply is invalid", () => {
@@ -74,4 +74,8 @@ test("/why forms parse to number and text", () => {
   assert.deepEqual(parseAnswer("/why", "quiz"), { kind: "why", number: null, text: "" });
   assert.deepEqual(parseAnswer("/WHY 2 why not B?", "quiz"), { kind: "why", number: 2, text: "why not B?" });
   assert.deepEqual(parseAnswer("/why is volatile needed\nand when", "code"), { kind: "why", number: null, text: "is volatile needed\nand when" });
+});
+
+test("quiz reply keeps the full text for explain answers", () => {
+  assert.deepEqual(parseAnswer("First line.\nSecond line.", "quiz"), { kind: "quiz", text: "First line.", full: "First line.\nSecond line." });
 });

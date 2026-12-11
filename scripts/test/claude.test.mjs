@@ -1,4 +1,5 @@
 import { test } from "node:test";
+import { quizPrompt } from "../lib/prompts.mjs";
 import assert from "node:assert/strict";
 import { RefusalError, asciiDiagrams, checkBlank, explainWhy, writeRecap, fixDiagrams, gradeTheory, writeLesson, writeQuiz } from "../lib/claude.mjs";
 
@@ -149,4 +150,23 @@ test("writeRecap returns 5 choice questions with the source track", async () => 
 test("writeRecap rejects fromDay not in the input lessons", async () => {
   const client = fakeClient({ parse: [parsed({ title: "Week", summary: "s", questions: [3, 4, 3, 4, 9].map(recapChoice) })] });
   await assert.rejects(writeRecap(client, { lessons: recapLessons }), /day 9/);
+});
+
+const explainItem = { kind: "explain", prompt: "Explain in 2–3 sentences why X.", choices: null, answer: "", accepted: [], explanation: "e", rubric: "mentions Y", modelAnswer: "Because Y." };
+
+test("writeQuiz with explain needs choice, choice, explain with rubric and modelAnswer", async () => {
+  const run = (questions) => writeQuiz(fakeClient({ parse: [parsed(quiz(questions))] }), { ...quizInput, explain: true });
+  const result = await run([choice(), choice(), explainItem]);
+  assert.equal(result.questions[2].modelAnswer, "Because Y.");
+  await assert.rejects(run([choice(), choice(), blank]), /choice, choice, explain/);
+  await assert.rejects(run([choice(), choice(), { ...explainItem, rubric: "" }]), /Question 3/);
+});
+
+test("writeQuiz without explain rejects an explain item", async () => {
+  await assert.rejects(writeWith(quiz([choice(), choice(), explainItem])), /choice, choice, blank/);
+});
+
+test("quizPrompt asks for an explain question only on explain days", () => {
+  assert.match(quizPrompt({ ...quizInput, explain: true }), /kind "explain"/);
+  assert.doesNotMatch(quizPrompt(quizInput), /explain"/);
 });

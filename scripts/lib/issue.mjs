@@ -20,7 +20,7 @@ export function quizQuestion(questions, index) {
       ? ` · ${LEVELS[index]}`
       : "";
   const choices = item.choices ? `\n\n${item.choices.map((choice, i) => `- **${LETTERS[i]}.** ${choice}`).join("\n")}` : "";
-  const how = item.kind === "choice" ? "Reply with A, B, C or D." : "Reply with the missing text.";
+  const how = { choice: "Reply with A, B, C or D.", explain: "Reply in 2–3 sentences." }[item.kind] ?? "Reply with the missing text.";
   return `### Question ${index + 1} of ${questions.length}${level}\n\n${item.prompt}${choices}\n\n${how} Or reply \`skip\` to see the answer.`;
 }
 

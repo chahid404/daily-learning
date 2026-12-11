@@ -7,6 +7,7 @@ const HAIKU = "claude-haiku-5-5";
 const MAX_TOKENS = 16000;
 const MAX_TITLE_LENGTH = 60;
 const QUIZ_KINDS = ["choice", "choice", "blank"];
+const EXPLAIN_QUIZ_KINDS = ["choice", "choice", "explain"];
 
 export class RefusalError extends Error {
   constructor() {
@@ -20,12 +21,14 @@ export const QuizSchema = z.object({
   summary: z.string(),
   questions: z.array(
     z.object({
-      kind: z.enum(["choice", "blank"]),
+      kind: z.enum(["choice", "blank", "explain"]),
       prompt: z.string(),
       choices: z.array(z.string()).nullable(),
       answer: z.string(),
       accepted: z.array(z.string()),
       explanation: z.string(),
+      rubric: z.string().nullable(),
+      modelAnswer: z.string().nullable(),
     }),
   ),
 });
@@ -124,12 +127,15 @@ export async function writeQuiz(client, input) {
   const quiz = await haikuParsed(client, QuizSchema, QUIZ_SYSTEM, quizPrompt(input));
   if (quiz.title.length > MAX_TITLE_LENGTH) quiz.title = quiz.title.slice(0, MAX_TITLE_LENGTH - 1) + "…";
   const kinds = quiz.questions.map((item) => item.kind);
-  if (kinds.join() !== QUIZ_KINDS.join()) throw new Error(`Quiz needs choice, choice, blank questions, got ${kinds.join(", ")}`);
+  const expected = input.explain ? EXPLAIN_QUIZ_KINDS : QUIZ_KINDS;
+  if (kinds.join() !== expected.join()) throw new Error(`Quiz needs ${expected.join(", ")} questions, got ${kinds.join(", ")}`);
   for (const [index, item] of quiz.questions.entries()) {
     const n = index + 1;
     if (item.kind === "choice") {
       item.answer = item.answer.trim().toUpperCase();
       if (item.choices?.length !== 4 || !/^[A-D]$/.test(item.answer)) throw new Error(`Question ${n} needs 4 choices and a letter answer`);
+    } else if (item.kind === "explain") {
+      if (!item.rubric?.trim() || !item.modelAnswer?.trim()) throw new Error(`Question ${n} needs a rubric and a model answer`);
     } else if (!item.prompt.includes("____") || !item.answer.trim()) {
       throw new Error(`Question ${n} needs a ____ gap and an expected answer`);
     }

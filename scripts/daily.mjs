@@ -31,6 +31,7 @@ export async function fetchSpringNews() {
 }
 
 const RECAP_TRACK_DAY = "kafka";
+const EXPLAIN_TRACK = "microservices";
 const RECAP_TRACK = "weekly-recap";
 
 async function weeklyRecap({ client, history, today, repoRoot, day, blobUrl }) {
@@ -94,7 +95,7 @@ export async function runDaily({ now, client, check, render, fetchNews, repoRoot
     askFix: (md, errors) => fixDiagrams(client, md, errors),
     askAscii: (md) => asciiDiagrams(client, md),
   });
-  const quiz = await writeQuiz(client, { track, subtopic, lesson });
+  const quiz = await writeQuiz(client, { track, subtopic, lesson, explain: track === EXPLAIN_TRACK });
   const due = pickDue(await readReview(repoRoot), today, await openReviewIds(repoRoot));
   const reviewQuestions = due.map((item) => ({ ...item.question, reviewId: item.id, fromDay: item.fromDay, track: item.track }));
   const question = { ...quiz, questions: [...quiz.questions, ...reviewQuestions] };
