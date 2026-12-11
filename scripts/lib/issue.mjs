@@ -12,7 +12,7 @@ export function parseDayFromTitle(title) {
 export function issueBody({ lessonUrl, summary, question, type, methodSignature }) {
   const howToAnswer =
     type === "code"
-      ? `Reply with one \`\`\`java block containing the full method \`${methodSignature}\`.`
+      ? `Reply with one \`\`\`java block containing the full method \`${methodSignature}\`. You cannot add imports: \`java.util.*\` and \`java.util.stream.*\` are already imported.`
       : "Reply in 5–8 sentences.";
   return [
     `Lesson: ${lessonUrl}`,

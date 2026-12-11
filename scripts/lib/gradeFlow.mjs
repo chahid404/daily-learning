@@ -32,7 +32,7 @@ export async function grade({ day, body, today, deps }) {
     return result(status === "passed" ? "pass" : "skip", reply, writes, moves);
   };
 
-  if (answer.kind === "skip") return finish("skipped", [], [], "Skipped. No commit.");
+  if (answer.kind === "skip") return finish("skipped", [], [], "Skipped.");
 
   const answerFile = answerPath(pending.date, day, pending.track);
   if (answer.kind === "code") {

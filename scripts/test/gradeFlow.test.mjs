@@ -54,7 +54,7 @@ test("code passing writes source, moves the test and links source in answer", as
 test("/skip records skipped without an answer file", async () => {
   const r = await run(theory, "/skip");
   assert.equal(r.status, "skip");
-  assert.equal(r.reply, "Skipped. No commit.");
+  assert.equal(r.reply, "Skipped.");
   assert.equal(historyOf(r)[0].status, "skipped");
   assert.ok(!r.writes.some((w) => w.path.startsWith("answers/")));
 });
