@@ -75,6 +75,7 @@ export async function runGrade({ now, body, title, repoRoot, tempDir, client }) 
     pass: () => `learn(day ${pad3(day)}): ${pending.track} – ${pending.title}`,
     skip: () => `chore(day ${pad3(day)}): skipped`,
     partial: () => `chore(day ${pad3(day)}): quiz progress`,
+    missed: () => `chore(day ${pad3(day)}): quiz progress`,
   };
   if (commitMessages[outcome.status]) {
     await applyResult(repoRoot, day, outcome);

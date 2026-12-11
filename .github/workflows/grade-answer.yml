@@ -26,8 +26,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - run: npm ci
       - uses: actions/setup-java@v4
+        if: hashFiles('.daily/pending/**/*Test.java') != ''
         with:
           distribution: temurin
           java-version: 21
@@ -42,7 +44,7 @@ jobs:
         id: grade
         run: echo "status=$(cat "$RUNNER_TEMP/status.txt")" >> "$GITHUB_OUTPUT"
       - name: Reply
-        if: steps.grade.outputs.status == 'fail' || steps.grade.outputs.status == 'invalid'
+        if: steps.grade.outputs.status == 'fail' || steps.grade.outputs.status == 'invalid' || steps.grade.outputs.status == 'why'
         run: gh issue comment "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/reply.md"
       - name: Commit passed answer
         if: steps.grade.outputs.status == 'pass'
@@ -57,8 +59,17 @@ jobs:
         env:
           OWNER_NAME: ${{ vars.OWNER_NAME }}
           OWNER_EMAIL: ${{ vars.OWNER_EMAIL }}
-      - name: Commit as bot
-        if: steps.grade.outputs.status == 'skip' || steps.grade.outputs.status == 'partial'
+      - name: Reply, then save progress
+        if: steps.grade.outputs.status == 'partial' || steps.grade.outputs.status == 'missed'
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/reply.md"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -F "$RUNNER_TEMP/commit-message.txt"
+          git pull --rebase origin main && git push || { git pull --rebase origin main && git push; }
+      - name: Commit skipped day
+        if: steps.grade.outputs.status == 'skip'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -66,6 +77,4 @@ jobs:
           git commit -F "$RUNNER_TEMP/commit-message.txt"
           git pull --rebase origin main && git push || { git pull --rebase origin main && git push; }
           gh issue comment "$ISSUE_NUMBER" --body-file "$RUNNER_TEMP/reply.md"
-          if [ "$STATUS" != partial ]; then gh issue close "$ISSUE_NUMBER"; fi
-        env:
-          STATUS: ${{ steps.grade.outputs.status }}
+          gh issue close "$ISSUE_NUMBER"
