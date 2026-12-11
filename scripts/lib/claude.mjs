@@ -1,6 +1,6 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { GRADE_SYSTEM, LESSON_SYSTEM, QUESTION_SYSTEM, gradePrompt, lessonPrompt, questionPrompt } from "./prompts.mjs";
+import { ASCII_DIAGRAMS_SYSTEM, FIX_DIAGRAMS_SYSTEM, GRADE_SYSTEM, LESSON_SYSTEM, QUESTION_SYSTEM, fixDiagramsPrompt, gradePrompt, lessonPrompt, questionPrompt } from "./prompts.mjs";
 
 const SONNET = "claude-sonnet-5-5";
 const HAIKU = "claude-haiku-5-5";
@@ -39,10 +39,13 @@ export async function sonnetText(client, system, userContent) {
     messages: [{ role: "user", content: userContent }],
   });
   if (response.stop_reason === "refusal") throw new RefusalError();
-  return response.content
+  if (response.stop_reason === "max_tokens") throw new Error("Claude output was cut off at max_tokens");
+  const text = response.content
     .filter((block) => block.type === "text")
     .map((block) => block.text)
     .join("");
+  if (!text.trim()) throw new Error("Claude returned no text");
+  return text;
 }
 
 async function haikuParsed(client, schema, system, userContent) {
@@ -62,6 +65,14 @@ async function haikuParsed(client, schema, system, userContent) {
 
 export function writeLesson(client, input) {
   return sonnetText(client, LESSON_SYSTEM, lessonPrompt(input));
+}
+
+export function fixDiagrams(client, md, errors) {
+  return sonnetText(client, FIX_DIAGRAMS_SYSTEM, fixDiagramsPrompt(md, errors));
+}
+
+export function asciiDiagrams(client, md) {
+  return sonnetText(client, ASCII_DIAGRAMS_SYSTEM, md);
 }
 
 export async function writeQuestion(client, input) {

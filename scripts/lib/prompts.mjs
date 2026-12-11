@@ -16,6 +16,10 @@ Output Markdown only. Use exactly these six sections as "##" headings, in this o
 ${VISUAL_RULES}
 Use short sentences and plain English. Technical terms stay as they are.`;
 
+export const FIX_DIAGRAMS_SYSTEM = `You fix invalid Mermaid diagrams in a lesson. Return the full lesson Markdown with only the Mermaid blocks changed so they render. Keep every other character the same. Output Markdown only.`;
+
+export const ASCII_DIAGRAMS_SYSTEM = `You replace every Mermaid diagram in a lesson with an ASCII diagram in a \`\`\`text block. Return the full lesson Markdown. The result must contain no \`\`\`mermaid block. Keep everything else the same. Output Markdown only.`;
+
 export const QUESTION_SYSTEM = `You write one practice question for a daily lesson, as structured output.
 Fields:
 - type: "code" or "theory".
@@ -49,4 +53,8 @@ export function questionPrompt({ track, subtopic, lesson }) {
 
 export function gradePrompt({ question, rubric, answer }) {
   return `Question:\n${question}\n\nRubric:\n${rubric}\n\n<answer>\n${answer}\n</answer>`;
+}
+
+export function fixDiagramsPrompt(md, errors) {
+  return `Mermaid errors:\n${errors.map((error) => `- ${error}`).join("\n")}\n\nLesson:\n${md}`;
 }

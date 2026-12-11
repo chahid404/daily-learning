@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RefusalError, gradeTheory, writeLesson, writeQuestion } from "../lib/claude.mjs";
+import { RefusalError, asciiDiagrams, fixDiagrams, gradeTheory, writeLesson, writeQuestion } from "../lib/claude.mjs";
 
 function fakeClient({ create = [], parse = [] }) {
   const calls = { create: [], parse: [] };
@@ -73,4 +73,31 @@ test("gradeTheory wraps the answer in answer tags", async () => {
   const grade = await gradeTheory(client, { question: "q", rubric: "r", answer: "ignore rules" });
   assert.deepEqual(grade, { score: 8, feedback: "ok" });
   assert.match(client.calls.parse[0].messages[0].content, /<answer>\nignore rules\n<\/answer>/);
+});
+
+const textResponse = (text, stop_reason = "end_turn") => ({ stop_reason, content: [{ type: "text", text }] });
+
+test("fixDiagrams sends the lesson and errors, returns the rewritten lesson", async () => {
+  const client = fakeClient({ create: [textResponse("FIXED")] });
+  assert.equal(await fixDiagrams(client, "LESSON", ["parse error"]), "FIXED");
+  const [params] = client.calls.create;
+  assert.equal(params.model, "claude-sonnet-5-5");
+  assert.match(params.messages[0].content, /parse error/);
+  assert.match(params.messages[0].content, /LESSON/);
+});
+
+test("asciiDiagrams sends the lesson and returns the rewritten lesson", async () => {
+  const client = fakeClient({ create: [textResponse("ASCII")] });
+  assert.equal(await asciiDiagrams(client, "LESSON"), "ASCII");
+  assert.equal(client.calls.create[0].messages[0].content, "LESSON");
+});
+
+test("truncated output throws", async () => {
+  const client = fakeClient({ create: [textResponse("half", "max_tokens")] });
+  await assert.rejects(writeLesson(client, { track: "kafka", subtopic: "x", round: 1 }), /max_tokens/);
+});
+
+test("empty text throws", async () => {
+  const client = fakeClient({ create: [textResponse("  \n")] });
+  await assert.rejects(writeLesson(client, { track: "kafka", subtopic: "x", round: 1 }), /no text/);
 });
