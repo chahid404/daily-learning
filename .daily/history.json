@@ -28,5 +28,15 @@
     "type": "quiz",
     "status": "skipped",
     "passedOn": null
+  },
+  {
+    "day": 4,
+    "date": "2026-12-11",
+    "track": "design-patterns",
+    "subtopic": "singleton",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
