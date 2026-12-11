@@ -32,3 +32,13 @@ test("theory question body asks for 5-8 sentences", () => {
   assert.ok(body.includes("5–8 sentences"));
   assert.ok(body.includes("/skip"));
 });
+
+test("quiz body lists lettered choices, blanks and the answer format", () => {
+  const choice = { kind: "choice", prompt: "Pick", choices: ["w", "x", "y", "z"] };
+  const blank = { kind: "blank", prompt: "a ____ b", choices: null };
+  const body = issueBody({ lessonUrl: "u", summary: "s", type: "quiz", questions: [choice, choice, choice, blank, blank] });
+  assert.ok(body.includes("- **C.** y"));
+  assert.ok(body.includes("### 5. Fill in the blank"));
+  assert.ok(body.includes("1 B\n2 B\n3 B\n4 your answer\n5 your answer"));
+  assert.ok(body.includes("4 of 5"));
+});

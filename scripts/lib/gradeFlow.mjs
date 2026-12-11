@@ -1,4 +1,5 @@
-import { parseAnswer, sourceFile } from "./answer.mjs";
+import { blankMatches, choiceLetter, parseAnswer, sourceFile } from "./answer.mjs";
+import { QUIZ_PASS } from "./issue.mjs";
 import { answerPath, computeStreak, pad3, pendingDir, renderStats, replaceStats } from "./repoFiles.mjs";
 
 const PASS_SCORE = 7;
@@ -35,6 +36,28 @@ export async function grade({ day, body, today, deps }) {
   if (answer.kind === "skip") return finish("skipped", [], [], "Skipped.");
 
   const answerFile = answerPath(pending.date, day, pending.track);
+  if (answer.kind === "quiz") {
+    const results = [];
+    for (const [index, item] of pending.questions.entries()) {
+      const given = answer.answers[index];
+      const correct =
+        item.kind === "choice"
+          ? choiceLetter(given) === item.answer
+          : blankMatches(given, item) || (await deps.checkBlank({ prompt: item.prompt, expected: item.answer, answer: given }));
+      results.push({ item, given, correct });
+    }
+    const score = results.filter((r) => r.correct).length;
+    const wrong = results.flatMap((r, i) => (r.correct ? [] : [i + 1]));
+    if (score < QUIZ_PASS) {
+      return result("fail", `Score: ${score}/${results.length}. Wrong: ${wrong.join(", ")}. Read the lesson again and reply with all ${results.length} answers.`);
+    }
+    const review = results.map(({ item, given, correct }, i) =>
+      `### ${i + 1}. ${correct ? "✅" : "❌"}\n\n${item.prompt}\n\n${item.choices ? item.choices.map((c, j) => `- **${"ABCD"[j]}.** ${c}`).join("\n") + "\n\n" : ""}Your answer: \`${given}\` · Correct: \`${item.answer}\`\n\n${item.explanation}`,
+    );
+    const markdown = [`# Day ${pad3(pending.day)} · ${pending.title}`, `Score: ${score}/${results.length}`, ...review].join("\n\n") + "\n";
+    const explanations = results.map(({ item, correct }, i) => `${i + 1}. ${correct ? "✅" : "❌"} \`${item.answer}\`: ${item.explanation}`).join("\n");
+    return finish("passed", [{ path: answerFile, content: markdown }], [], "Passed ✅", `\n\nScore: ${score}/${results.length}\n\n${explanations}`);
+  }
   if (answer.kind === "code") {
     const source = sourceFile({ day, className: pending.className, code: answer.code });
     const { passed, output } = await deps.runTests({ day, className: pending.className, source });

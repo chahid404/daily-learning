@@ -8,13 +8,14 @@ const entry = (pending) => ({ day: 5, date: pending.date, track: pending.track, 
 const README = "# R\n<!-- stats:start -->\nold\n<!-- stats:end -->\n";
 const LONG_ANSWER = "CAP says a distributed store cannot give consistency, availability and partition tolerance together.";
 
-function makeDeps(pending, { score = 8, passed = true, output = "boom" } = {}) {
+function makeDeps(pending, { score = 8, passed = true, output = "boom", blankOk = false } = {}) {
   return {
     readPending: async () => pending,
     readHistory: async () => [entry(pending)],
     readReadme: async () => README,
     gradeTheory: async () => ({ score, feedback: "Good" }),
     runTests: async () => ({ passed, output }),
+    checkBlank: async () => blankOk,
   };
 }
 const run = (pending, body, deps, today = pending.date) => grade({ day: 5, body, today, deps: deps ?? makeDeps(pending) });
@@ -74,4 +75,29 @@ test("late pass records today's date and does not extend the streak", async () =
   const r = await run(theory, LONG_ANSWER, makeDeps({ ...theory, date: "2026-12-10" }), "2026-12-12");
   assert.equal(historyOf(r)[0].passedOn, "2026-12-12");
   assert.match(r.reply, /streak 0/);
+});
+
+const choiceQ = (answer) => ({ kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], answer, accepted: [], explanation: "why" });
+const blankQ = { kind: "blank", prompt: "x ____", choices: null, answer: "@Bean", accepted: ["Bean"], explanation: "why" };
+const quizPending = { day: 5, date: "2026-12-11", track: "spring-boot", type: "quiz", title: "Beans", questions: [choiceQ("A"), choiceQ("B"), choiceQ("C"), blankQ, blankQ] };
+
+test("quiz with 3 of 5 fails and names the wrong numbers without answers", async () => {
+  const r = await run(quizPending, "1 A\n2 B\n3 D\n4 @Bean\n5 nope");
+  assert.equal(r.status, "fail");
+  assert.deepEqual(r.writes, []);
+  assert.match(r.reply, /Score: 3\/5\. Wrong: 3, 5/);
+});
+
+test("quiz with 4 of 5 passes, writes the answer file and explains", async () => {
+  const r = await run(quizPending, "1 a\n2 B\n3 C\n4 bean\n5 nope");
+  assert.equal(r.status, "pass");
+  assert.match(r.reply, /Passed ✅/);
+  assert.match(r.reply, /Score: 4\/5/);
+  assert.equal(historyOf(r)[0].status, "passed");
+  assert.ok(r.writes.some((w) => w.path.startsWith("answers/") && w.content.includes("Correct: `@Bean`")));
+});
+
+test("quiz blank falls back to Claude when text does not match", async () => {
+  const r = await run(quizPending, "1 A\n2 B\n3 C\n4 a bean annotation\n5 x", makeDeps(quizPending, { blankOk: true }));
+  assert.equal(r.status, "pass");
 });

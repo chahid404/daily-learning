@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseAnswer, sourceFile } from "../lib/answer.mjs";
+import { blankMatches, choiceLetter, parseAnswer, sourceFile } from "../lib/answer.mjs";
 
 test("/skip on the first line skips", () => {
   assert.deepEqual(parseAnswer("/skip\nbroken test", "code"), { kind: "skip" });
@@ -51,4 +51,21 @@ test("sourceFile keeps a full class and its imports", () => {
   const code = "package x.y;\nimport java.net.URLEncoder;\n\npublic final class QueryBuilder {\n}";
   const { content } = sourceFile({ day: 1, className: "QueryBuilder", code });
   assert.equal(content, "package daily.day001;\n\nimport java.net.URLEncoder;\n\npublic final class QueryBuilder {\n}\n");
+});
+
+test("quiz answers accept numbered lines in many styles", () => {
+  const body = "/answer\n1 b\n2. A\n3) `C`\nq4: new TreeMap<>(params)\n5 - @Transactional\n";
+  assert.deepEqual(parseAnswer(body, "quiz"), { kind: "quiz", answers: ["b", "A", "C", "new TreeMap<>(params)", "@Transactional"] });
+});
+
+test("quiz answers report missing numbers", () => {
+  assert.match(parseAnswer("1 A\n2 B\n4 x", "quiz").reason, /Missing answers for: 3, 5/);
+});
+
+test("choiceLetter and blankMatches are forgiving", () => {
+  assert.equal(choiceLetter("b) because"), "B");
+  assert.equal(choiceLetter("maybe"), null);
+  const item = { answer: "new TreeMap<>(params)", accepted: [] };
+  assert.ok(blankMatches("new TreeMap<>( params );", item));
+  assert.ok(!blankMatches("new HashMap<>(params)", item));
 });

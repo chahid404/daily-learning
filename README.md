@@ -6,7 +6,7 @@
 ![Node 22](https://img.shields.io/badge/Node-22-green)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-One lesson and one question every day on Java, Spring Boot, data structures, algorithms,
+One lesson and a 5-question quiz every day on Java, Spring Boot, data structures, algorithms,
 system design, design patterns, microservices and Kafka. I answer from my phone in a GitHub Issue.
 A passed answer becomes a commit in this repo.
 
@@ -39,14 +39,13 @@ sequenceDiagram
     participant Repo as Repo
     participant Me as Me (GitHub mobile)
     Cron->>Claude: weekday track + next subtopic
-    Claude-->>Cron: lesson (Markdown + diagrams) and question
+    Claude-->>Cron: lesson (Markdown + diagrams) and 5-question quiz
     Cron->>Repo: commit lesson (bot)
     Cron->>Me: open Issue → push notification
     Me->>Cron: answer as an Issue comment
-    alt code question
-        Cron->>Cron: run JUnit tests with Maven
-    else theory question
-        Cron->>Claude: grade against rubric (pass ≥ 7/10)
+    Cron->>Cron: check answers against the key (pass ≥ 4/5)
+    opt blank answer does not match the key
+        Cron->>Claude: is it the same answer?
     end
     alt pass
         Cron->>Repo: commit my answer (as me) + update streak
@@ -60,23 +59,23 @@ sequenceDiagram
    asks Claude Sonnet for a lesson and Claude Haiku for a question, checks every Mermaid diagram with
    `mermaid-cli`, commits the lesson and opens an Issue.
 2. **Grade answer** ([`grade-answer.yml`](.github/workflows/grade-answer.yml)): runs only for the repo owner's
-   comments on open `daily` Issues. Code answers must pass the JUnit test. Theory answers are graded
-   against a rubric. Comment `/skip` if a question is broken.
+   comments on open `daily` Issues. Reply with one line per question (`1 B`, `4 @Bean`). 4 of 5 correct
+   passes. Comment `/skip` if a quiz is broken.
 
 ## Weekly tracks
 
-| Day | Track | Question type |
-|---|---|---|
-| Monday | Spring Boot and its modules | code or theory |
-| Tuesday | Data structures | code |
-| Wednesday | Algorithms | code |
-| Thursday | System design | theory |
-| Friday | Design patterns | code or theory |
-| Saturday | Microservices (every second week: latest Spring news) | theory |
-| Sunday | Kafka | theory |
+| Day | Track |
+|---|---|
+| Monday | Spring Boot and its modules |
+| Tuesday | Data structures |
+| Wednesday | Algorithms |
+| Thursday | System design |
+| Friday | Design patterns |
+| Saturday | Microservices (every second week: latest Spring news) |
+| Sunday | Kafka |
 
 Subtopics live in [`topics.yml`](topics.yml), from basics to advanced. After a full round, the track starts
-again with harder questions.
+again with harder quizzes.
 
 Every lesson has the same parts: **Why it matters · Core idea · How it works · Java / Spring example ·
 Common mistakes · Cheat sheet**.

@@ -3,10 +3,10 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
-import { asciiDiagrams, fixDiagrams, writeLesson, writeQuestion } from "./lib/claude.mjs";
+import { asciiDiagrams, fixDiagrams, writeLesson, writeQuiz } from "./lib/claude.mjs";
 import { issueBody, issueTitle } from "./lib/issue.mjs";
 import { checkWithMmdc, ensureDiagrams } from "./lib/mermaid.mjs";
-import { javaPackage, lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
+import { lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
 import { nextDayNumber, nextSubtopic, trackFor, tunisDate } from "./lib/schedule.mjs";
 
 const NEWS_FEED = "https://spring.io/blog.atom";
@@ -51,21 +51,13 @@ export async function runDaily({ now, client, check, fetchNews, repoRoot, tempDi
     askFix: (md, errors) => fixDiagrams(client, md, errors),
     askAscii: (md) => asciiDiagrams(client, md),
   });
-  const question = await writeQuestion(client, { track, subtopic, lesson });
+  const question = await writeQuiz(client, { track, subtopic, lesson });
 
   const files = new Map();
   const lessonFile = lessonPath(track, day, subtopic);
   files.set(lessonFile, lesson);
   const pending = pendingDir(day);
   files.set(`${pending}/question.json`, JSON.stringify({ ...question, day, date: today, track, subtopic, round }, null, 2) + "\n");
-  if (question.type === "code") {
-    const packageLine = `package ${javaPackage(day)};`;
-    const packagePattern = /^\s*package\s+[\w.]+\s*;/m;
-    const junit = packagePattern.test(question.junitTest)
-      ? question.junitTest.replace(packagePattern, packageLine)
-      : `${packageLine}\n\n${question.junitTest}`;
-    files.set(`${pending}/${question.className}Test.java`, junit);
-  }
   const entry = { day, date: today, track, subtopic, round, type: question.type, status: "open", passedOn: null };
   files.set(".daily/history.json", JSON.stringify([...history, entry], null, 2) + "\n");
 

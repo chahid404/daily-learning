@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { gradeTheory } from "./lib/claude.mjs";
+import { checkBlank, gradeTheory } from "./lib/claude.mjs";
 import { grade } from "./lib/gradeFlow.mjs";
 import { parseDayFromTitle } from "./lib/issue.mjs";
 import { runTests } from "./lib/javaRunner.mjs";
@@ -29,6 +29,7 @@ function repoDeps(repoRoot, client) {
     readHistory: () => readJson(".daily/history.json"),
     readReadme: () => readFile(path.join(repoRoot, "README.md"), "utf8"),
     gradeTheory: (input) => gradeTheory(client, input),
+    checkBlank: (input) => checkBlank(client, input),
     runTests: async ({ day, className, source }) => {
       const testName = `${className}Test.java`;
       const stagedTest = `src/test/java/daily/day${pad3(day)}/${testName}`;

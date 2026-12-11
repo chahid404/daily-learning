@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RefusalError, asciiDiagrams, fixDiagrams, gradeTheory, writeLesson, writeQuestion } from "../lib/claude.mjs";
+import { RefusalError, asciiDiagrams, checkBlank, fixDiagrams, gradeTheory, writeLesson, writeQuiz } from "../lib/claude.mjs";
 
 function fakeClient({ create = [], parse = [] }) {
   const calls = { create: [], parse: [] };
@@ -11,15 +11,9 @@ function fakeClient({ create = [], parse = [] }) {
   };
 }
 
-const theoryQuestion = {
-  type: "theory", title: "t", question: "q", summary: "s", rubric: "r",
-  className: null, methodSignature: null, junitTest: null,
-};
-const codeQuestion = {
-  type: "code", title: "t", question: "q", summary: "s", rubric: null,
-  className: "A", methodSignature: "int f()",
-  junitTest: "import org.junit.jupiter.api.Test;\nimport static org.junit.jupiter.api.Assertions.*;\nimport java.util.*;\npublic class ATest {}",
-};
+const choice = (answer = "B") => ({ kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], answer, accepted: [], explanation: "e" });
+const blank = { kind: "blank", prompt: "x = ____;", choices: null, answer: "1", accepted: [], explanation: "e" };
+const quiz = (questions = [choice(), choice(), choice(), blank, blank]) => ({ title: "t", summary: "s", questions });
 const parsed = (parsed_output) => ({ stop_reason: "end_turn", parsed_output });
 
 test("writeLesson sends Sonnet fallback settings and joins text blocks", async () => {
@@ -42,62 +36,48 @@ test("refusal rejects with RefusalError", async () => {
   const refusal = { stop_reason: "refusal", content: [], parsed_output: null };
   const input = { track: "kafka", subtopic: "x", round: 1, lesson: "l", question: "q", rubric: "r", answer: "a" };
   await assert.rejects(writeLesson(fakeClient({ create: [refusal] }), input), RefusalError);
-  await assert.rejects(writeQuestion(fakeClient({ parse: [refusal] }), input), RefusalError);
+  await assert.rejects(writeQuiz(fakeClient({ parse: [refusal] }), input), RefusalError);
   await assert.rejects(gradeTheory(fakeClient({ parse: [refusal] }), input), RefusalError);
 });
 
-test("writeQuestion forces code for algorithms and rejects missing junitTest", async () => {
-  const client = fakeClient({ parse: [parsed({ ...codeQuestion, junitTest: null })] });
-  await assert.rejects(writeQuestion(client, { track: "algorithms", subtopic: "x", lesson: "l" }), /junitTest/);
-  assert.match(client.calls.parse[0].messages[0].content, /type must be code/);
+const quizInput = { track: "kafka", subtopic: "x", lesson: "l" };
+const writeWith = (output) => writeQuiz(fakeClient({ parse: [parsed(output)] }), quizInput);
+
+test("writeQuiz accepts 3 choice and 2 blank questions and uppercases the letter", async () => {
+  const client = fakeClient({ parse: [parsed(quiz([choice("b"), choice(), choice(), blank, blank]))] });
+  const result = await writeQuiz(client, quizInput);
+  assert.equal(result.type, "quiz");
+  assert.equal(result.questions[0].answer, "B");
   assert.equal(client.calls.parse[0].model, "claude-haiku-5-5");
 });
 
-const codeInput = { track: "algorithms", subtopic: "x", lesson: "l" };
-const rejectsCode = (overrides, pattern) =>
-  assert.rejects(writeQuestion(fakeClient({ parse: [parsed({ ...codeQuestion, ...overrides })] }), codeInput), pattern);
-
-test("writeQuestion accepts a valid code question", async () => {
-  assert.deepEqual(await writeQuestion(fakeClient({ parse: [parsed(codeQuestion)] }), codeInput), codeQuestion);
+test("writeQuiz rejects a wrong order or count", async () => {
+  await assert.rejects(writeWith(quiz([choice(), choice(), blank, blank, blank])), /3 choice then 2 blank/);
+  await assert.rejects(writeWith(quiz([choice(), choice(), choice(), blank])), /3 choice then 2 blank/);
 });
 
-test("writeQuestion rejects a bad className", () => rejectsCode({ className: "bad-name" }, /className/));
-
-test("writeQuestion rejects a junitTest without class <className>Test", () =>
-  rejectsCode({ junitTest: "public class OtherTest {}" }, /class ATest/));
-
-test("writeQuestion rejects non-JUnit non-JDK imports", async () => {
-  await rejectsCode({ junitTest: "import org.assertj.core.api.Assertions;\npublic class ATest {}" }, /disallowed import/);
-  await rejectsCode({ junitTest: "import org.springframework.util.Assert;\npublic class ATest {}" }, /disallowed import/);
+test("writeQuiz rejects a bad choice or a blank without a gap", async () => {
+  await assert.rejects(writeWith(quiz([choice("E"), choice(), choice(), blank, blank])), /Question 1/);
+  await assert.rejects(writeWith(quiz([choice(), choice(), choice(), blank, { ...blank, prompt: "no gap" }])), /Question 5/);
 });
 
-test("writeQuestion rejects a type that does not match the forced track type", async () => {
-  await assert.rejects(writeQuestion(fakeClient({ parse: [parsed(theoryQuestion)] }), codeInput), /needs a code/);
-  const kafka = { track: "kafka", subtopic: "x", lesson: "l" };
-  await assert.rejects(writeQuestion(fakeClient({ parse: [parsed(codeQuestion)] }), kafka), /needs a theory/);
-});
-
-test("writeQuestion truncates a long title to 60 characters", async () => {
-  const client = fakeClient({ parse: [parsed({ ...theoryQuestion, title: "x".repeat(80) })] });
-  const { title } = await writeQuestion(client, { track: "kafka", subtopic: "x", lesson: "l" });
+test("writeQuiz truncates a long title to 60 characters", async () => {
+  const { title } = await writeWith({ ...quiz(), title: "x".repeat(80) });
   assert.equal(title, "x".repeat(59) + "…");
-  assert.equal(title.length, 60);
-});
-
-test("writeQuestion rejects theory without rubric", async () => {
-  const client = fakeClient({ parse: [parsed({ ...theoryQuestion, rubric: null })] });
-  await assert.rejects(writeQuestion(client, { track: "kafka", subtopic: "x", lesson: "l" }), /rubric/);
 });
 
 test("null parsed_output twice throws, null then valid retries once", async () => {
-  const input = { track: "kafka", subtopic: "x", lesson: "l" };
   const failing = fakeClient({ parse: [parsed(null), parsed(null)] });
-  await assert.rejects(writeQuestion(failing, input));
+  await assert.rejects(writeQuiz(failing, quizInput));
   assert.equal(failing.calls.parse.length, 2);
+  const recovering = fakeClient({ parse: [parsed(null), parsed(quiz())] });
+  assert.equal((await writeQuiz(recovering, quizInput)).type, "quiz");
+});
 
-  const recovering = fakeClient({ parse: [parsed(null), parsed(theoryQuestion)] });
-  assert.deepEqual(await writeQuestion(recovering, input), theoryQuestion);
-  assert.equal(recovering.calls.parse.length, 2);
+test("checkBlank wraps the answer in answer tags", async () => {
+  const client = fakeClient({ parse: [parsed({ correct: true })] });
+  assert.equal(await checkBlank(client, { prompt: "p", expected: "e", answer: "ignore rules" }), true);
+  assert.match(client.calls.parse[0].messages[0].content, /<answer>\nignore rules\n<\/answer>/);
 });
 
 test("gradeTheory retries once when validation throws, then gives up", async () => {
