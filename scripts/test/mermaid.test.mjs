@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { chmod, mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { checkWithMmdc, ensureDiagrams, mermaidBlocks } from "../lib/mermaid.mjs";
+import { checkWithMmdc, embedDiagrams, ensureDiagrams, mermaidBlocks } from "../lib/mermaid.mjs";
 
 const lesson = "# L\n```mermaid\ngraph TD\nA-->B\n```\n```java\nint x;\n```\n";
 
@@ -78,4 +78,19 @@ test("checkWithMmdc throws on a browser launch failure", async () => {
 
 test("checkWithMmdc throws when mmdc is not on PATH", async () => {
   await assert.rejects(withPath(null, () => checkWithMmdc("graph TD")), /mmdc failed/);
+});
+
+test("embedDiagrams renders each block to a PNG and keeps the source in details", async () => {
+  const rendered = [];
+  const md = "# L\n\n```mermaid\ngraph TD; A-->B\n```\n\ntext\n\n```mermaid\nclassDiagram\n```\nend\n";
+  const result = await embedDiagrams(md, { imagePrefix: "/r/lessons/kafka/img/day-001-x", render: async (src, file) => rendered.push([src, file]) });
+  assert.deepEqual(rendered, [["graph TD; A-->B\n", "/r/lessons/kafka/img/day-001-x-1.png"], ["classDiagram\n", "/r/lessons/kafka/img/day-001-x-2.png"]]);
+  assert.deepEqual(result.images, ["/r/lessons/kafka/img/day-001-x-1.png", "/r/lessons/kafka/img/day-001-x-2.png"]);
+  assert.ok(result.md.startsWith("# L\n\n![Diagram 1](img/day-001-x-1.png)\n\n<details>\n<summary>Diagram source</summary>\n\n```mermaid\ngraph TD; A-->B\n```\n\n</details>\n\ntext"));
+  assert.ok(result.md.includes("![Diagram 2](img/day-001-x-2.png)"));
+  assert.ok(result.md.endsWith("</details>\nend\n"));
+});
+
+test("embedDiagrams leaves a lesson without Mermaid unchanged", async () => {
+  assert.deepEqual(await embedDiagrams("# A\n```text\nx\n```\n", { imagePrefix: "p", render: async () => assert.fail() }), { md: "# A\n```text\nx\n```\n", images: [] });
 });

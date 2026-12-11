@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { asciiDiagrams, fixDiagrams, writeLesson, writeQuiz } from "./lib/claude.mjs";
 import { issueBody, issueTitle } from "./lib/issue.mjs";
-import { checkWithMmdc, ensureDiagrams } from "./lib/mermaid.mjs";
+import { checkWithMmdc, embedDiagrams, ensureDiagrams, renderWithMmdc } from "./lib/mermaid.mjs";
 import { lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
 import { nextDayNumber, nextSubtopic, trackFor, tunisDate } from "./lib/schedule.mjs";
 
@@ -35,7 +35,7 @@ export async function fetchSpringNews() {
   }
 }
 
-export async function runDaily({ now, client, check, fetchNews, repoRoot, tempDir, repository }) {
+export async function runDaily({ now, client, check, render, fetchNews, repoRoot, tempDir, repository }) {
   const today = tunisDate(now);
   const track = trackFor(today);
   const historyFile = path.join(repoRoot, ".daily/history.json");
@@ -55,7 +55,10 @@ export async function runDaily({ now, client, check, fetchNews, repoRoot, tempDi
 
   const files = new Map();
   const lessonFile = lessonPath(track, day, subtopic);
-  files.set(lessonFile, lesson);
+  const imagePrefix = path.join(repoRoot, path.dirname(lessonFile), "img", path.basename(lessonFile, ".md"));
+  await mkdir(path.dirname(imagePrefix), { recursive: true });
+  const embedded = await embedDiagrams(lesson, { render, imagePrefix });
+  files.set(lessonFile, embedded.md);
   const pending = pendingDir(day);
   files.set(`${pending}/question.json`, JSON.stringify({ ...question, day, date: today, track, subtopic, round }, null, 2) + "\n");
   const entry = { day, date: today, track, subtopic, round, type: question.type, status: "open", passedOn: null };
@@ -67,7 +70,7 @@ export async function runDaily({ now, client, check, fetchNews, repoRoot, tempDi
     [path.join(tempDir, "issue-body.md"), issueBody({ lessonUrl, ...question })],
   ]);
 
-  const written = [];
+  const written = [...embedded.images];
   for (const [file, content] of [...[...files].map(([f, c]) => [path.join(repoRoot, f), c]), ...outside]) {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, content);
@@ -82,6 +85,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     now: new Date(),
     client: new Anthropic(),
     check: checkWithMmdc,
+    render: renderWithMmdc,
     fetchNews: fetchSpringNews,
     repoRoot: process.cwd(),
     tempDir: process.env.RUNNER_TEMP ?? "/tmp",

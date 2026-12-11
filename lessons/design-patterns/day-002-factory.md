@@ -22,6 +22,11 @@ Rule of thumb: use a factory when the choice of class depends on runtime data, o
 
 The caller depends on a product interface and a factory. Only the factory knows the concrete classes.
 
+![Diagram 1](img/day-002-factory-1.png)
+
+<details>
+<summary>Diagram source</summary>
+
 ```mermaid
 classDiagram
     class Notifier {
@@ -58,6 +63,8 @@ classDiagram
     AlertService --> NotifierFactory : asks
     AlertService --> Notifier : uses
 ```
+
+</details>
 
 Flow:
 

@@ -37,6 +37,11 @@ Main ways to build a singleton in Java:
 
 The class diagram below shows the shape, and how a Spring container replaces the manual version.
 
+![Diagram 1](img/day-004-singleton-1.png)
+
+<details>
+<summary>Diagram source</summary>
+
 ```mermaid
 classDiagram
     class ManualSingleton {
@@ -75,6 +80,8 @@ classDiagram
     ApplicationContext --> SpringBean : manages one instance
     ManualSingleton --> ManualSingleton : holds self
 ```
+
+</details>
 
 Why the holder idiom works: the JVM initializes a class lazily and exactly once, under a lock. The nested `Holder` class loads only when `getInstance()` first touches it. No explicit synchronization is needed.
 

@@ -34,7 +34,7 @@ async function tempRepo() {
   return { repoRoot, tempDir };
 }
 
-const deps = { now: MONDAY, check: async () => null, fetchNews: async () => [], repository: "me/learn" };
+const deps = { now: MONDAY, check: async () => null, render: async (_source, file) => writeFile(file, "PNG"), fetchNews: async () => [], repository: "me/learn" };
 
 test("runDaily writes lesson, quiz, history and issue files", async () => {
   const { repoRoot, tempDir } = await tempRepo();

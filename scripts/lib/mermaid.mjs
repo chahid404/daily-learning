@@ -29,6 +29,36 @@ export async function checkWithMmdc(source) {
   }
 }
 
+export async function renderWithMmdc(source, outFile) {
+  const dir = await mkdtemp(join(tmpdir(), "mermaid-"));
+  try {
+    const input = join(dir, "diagram.mmd");
+    await writeFile(input, source);
+    await run("mmdc", ["-p", PUPPETEER_CONFIG, "-i", input, "-o", outFile, "-b", "white", "-s", "2"], { timeout: 60000 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+// The GitHub mobile app shows Mermaid as code, so each diagram becomes a PNG; the source stays for GitHub web.
+export async function embedDiagrams(md, { render, imagePrefix }) {
+  let index = 0;
+  const images = [];
+  const parts = [];
+  let last = 0;
+  for (const match of md.matchAll(/```mermaid\n([\s\S]*?)```/g)) {
+    index += 1;
+    const image = `${imagePrefix}-${index}.png`;
+    await render(match[1], image);
+    images.push(image);
+    const name = image.split("/").pop();
+    parts.push(md.slice(last, match.index), `![Diagram ${index}](img/${name})\n\n<details>\n<summary>Diagram source</summary>\n\n${match[0]}\n\n</details>`);
+    last = match.index + match[0].length;
+  }
+  parts.push(md.slice(last));
+  return { md: parts.join(""), images };
+}
+
 async function collectErrors(md, check) {
   const results = await Promise.all(mermaidBlocks(md).map(check));
   return results.filter(Boolean);

@@ -40,6 +40,11 @@ Roles in the classic (Effective Java style) Builder:
 - **Fluent methods**: each sets a field and returns `this`.
 - **`build()`**: checks invariants, calls the private constructor of the product.
 
+![Diagram 1](img/day-001-builder-1.png)
+
+<details>
+<summary>Diagram source</summary>
+
 ```mermaid
 classDiagram
     class Order {
@@ -74,6 +79,8 @@ classDiagram
     Builder ..> Order : build()
     Order o-- Item
 ```
+
+</details>
 
 Flow of a call:
 

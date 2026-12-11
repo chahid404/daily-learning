@@ -31,6 +31,11 @@ Do not use one when `new` is fine. A factory for a single class with no variatio
 3. The factory returns it as the **interface type**.
 4. The client uses it and never sees the concrete class.
 
+![Diagram 1](img/day-003-factory-1.png)
+
+<details>
+<summary>Diagram source</summary>
+
 ```mermaid
 classDiagram
     class PaymentProcessor {
@@ -66,6 +71,8 @@ classDiagram
     CheckoutService --> PaymentProcessorFactory : asks
     CheckoutService ..> PaymentProcessor : uses
 ```
+
+</details>
 
 `CheckoutService` knows only the interface and the factory. Adding a new processor means adding one class. No existing code changes.
 
