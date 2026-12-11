@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RefusalError, asciiDiagrams, checkBlank, explainWhy, fixDiagrams, gradeTheory, writeLesson, writeQuiz } from "../lib/claude.mjs";
+import { RefusalError, asciiDiagrams, checkBlank, explainWhy, writeRecap, fixDiagrams, gradeTheory, writeLesson, writeQuiz } from "../lib/claude.mjs";
 
 function fakeClient({ create = [], parse = [] }) {
   const calls = { create: [], parse: [] };
@@ -134,4 +134,19 @@ test("explainWhy wraps the owner's text in question tags and returns text", asyn
   const content = client.calls.parse[0].messages[0].content;
   assert.match(content, /<question>\nwhy B\n<\/question>/);
   assert.match(content, /not answered yet/i);
+});
+
+const recapChoice = (fromDay) => ({ kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], answer: "A", accepted: [], explanation: "e", fromDay });
+const recapLessons = [{ day: 3, track: "kafka", subtopic: "s", lesson: "L3" }, { day: 4, track: "algorithms", subtopic: "s", lesson: "L4" }];
+
+test("writeRecap returns 5 choice questions with the source track", async () => {
+  const client = fakeClient({ parse: [parsed({ title: "Week", summary: "s", questions: [3, 4, 3, 4, 3].map(recapChoice) })] });
+  const recap = await writeRecap(client, { lessons: recapLessons });
+  assert.equal(recap.type, "quiz");
+  assert.deepEqual(recap.questions.map((q) => [q.fromDay, q.track]), [[3, "kafka"], [4, "algorithms"], [3, "kafka"], [4, "algorithms"], [3, "kafka"]]);
+});
+
+test("writeRecap rejects fromDay not in the input lessons", async () => {
+  const client = fakeClient({ parse: [parsed({ title: "Week", summary: "s", questions: [3, 4, 3, 4, 9].map(recapChoice) })] });
+  await assert.rejects(writeRecap(client, { lessons: recapLessons }), /day 9/);
 });

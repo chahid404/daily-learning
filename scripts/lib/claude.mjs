@@ -1,6 +1,6 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { ASCII_DIAGRAMS_SYSTEM, BLANK_SYSTEM, WHY_SYSTEM, whyPrompt, FIX_DIAGRAMS_SYSTEM, GRADE_SYSTEM, LESSON_SYSTEM, QUIZ_SYSTEM, blankPrompt, fixDiagramsPrompt, gradePrompt, lessonPrompt, quizPrompt } from "./prompts.mjs";
+import { ASCII_DIAGRAMS_SYSTEM, BLANK_SYSTEM, RECAP_SYSTEM, WHY_SYSTEM, recapPrompt, whyPrompt, FIX_DIAGRAMS_SYSTEM, GRADE_SYSTEM, LESSON_SYSTEM, QUIZ_SYSTEM, blankPrompt, fixDiagramsPrompt, gradePrompt, lessonPrompt, quizPrompt } from "./prompts.mjs";
 
 const SONNET = "claude-sonnet-5-5";
 const HAIKU = "claude-haiku-5-5";
@@ -33,6 +33,23 @@ export const QuizSchema = z.object({
 const BlankSchema = z.object({ correct: z.boolean() });
 
 const WhySchema = z.object({ text: z.string() });
+
+const RECAP_SIZE = 5;
+const RecapSchema = z.object({
+  title: z.string(),
+  summary: z.string(),
+  questions: z.array(
+    z.object({
+      kind: z.enum(["choice"]),
+      prompt: z.string(),
+      choices: z.array(z.string()),
+      answer: z.string(),
+      accepted: z.array(z.string()),
+      explanation: z.string(),
+      fromDay: z.number().int(),
+    }),
+  ),
+});
 
 const GradeSchema = z.object({
   score: z.number().int().min(0).max(10),
@@ -133,4 +150,18 @@ export function gradeTheory(client, input) {
 export async function explainWhy(client, input) {
   const { text } = await haikuParsed(client, WhySchema, WHY_SYSTEM, whyPrompt(input));
   return text;
+}
+
+export async function writeRecap(client, { lessons }) {
+  const recap = await haikuParsed(client, RecapSchema, RECAP_SYSTEM, recapPrompt({ lessons }));
+  if (recap.questions.length !== RECAP_SIZE) throw new Error(`Recap needs ${RECAP_SIZE} questions, got ${recap.questions.length}`);
+  const trackOf = new Map(lessons.map((l) => [l.day, l.track]));
+  for (const [index, item] of recap.questions.entries()) {
+    item.answer = item.answer.trim().toUpperCase();
+    if (item.choices.length !== 4 || !/^[A-D]$/.test(item.answer)) throw new Error(`Recap question ${index + 1} needs 4 choices and a letter answer`);
+    if (!trackOf.has(item.fromDay)) throw new Error(`Recap question ${index + 1} uses day ${item.fromDay}, not a lesson of the week`);
+    item.track = trackOf.get(item.fromDay);
+    shuffleChoices(item);
+  }
+  return { type: "quiz", ...recap };
 }

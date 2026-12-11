@@ -24,13 +24,17 @@ export function quizQuestion(questions, index) {
   return `### Question ${index + 1} of ${questions.length}${level}\n\n${item.prompt}${choices}\n\n${how} Or reply \`skip\` to see the answer.`;
 }
 
+const HOW_IT_WORKS = `## How it works\n\nAnswer one question per comment. A wrong answer gets ❌ and you try again. A right answer gets ✅ and the next question. \`skip\` shows the answer and moves on. The Issue closes when every question is done.`;
+
 function quizBody({ lessonUrl, summary, questions }) {
-  return [
-    `Lesson: ${lessonUrl}`,
-    summary,
-    quizQuestion(questions, 0),
-    `## How it works\n\nAnswer one question per comment. A wrong answer gets ❌ and you try again. A right answer gets ✅ and the next question. \`skip\` shows the answer and moves on. The Issue closes when every question is done.`,
-  ].join("\n\n") + "\n";
+  return [`Lesson: ${lessonUrl}`, summary, quizQuestion(questions, 0), HOW_IT_WORKS].join("\n\n") + "\n";
+}
+
+export function recapBody({ stats, lessonLinks, questions }) {
+  const weakest = stats.weakestTrack ? titleCase(stats.weakestTrack) : "none";
+  const week = `## Your week\n\n- Passed: ${stats.passed}\n- Skipped: ${stats.skipped}\n- Missed questions: ${stats.misses}\n- Weakest track: ${weakest}`;
+  const links = `## Lessons this week\n\n${lessonLinks.map((l) => `- [${l.title}](${l.url})`).join("\n")}`;
+  return [week, links, quizQuestion(questions, 0), HOW_IT_WORKS].join("\n\n") + "\n";
 }
 
 

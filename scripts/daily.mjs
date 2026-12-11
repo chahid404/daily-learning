@@ -3,23 +3,17 @@ import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { parse } from "yaml";
-import { asciiDiagrams, fixDiagrams, writeLesson, writeQuiz } from "./lib/claude.mjs";
-import { issueBody, issueTitle } from "./lib/issue.mjs";
+import { asciiDiagrams, fixDiagrams, writeLesson, writeQuiz, writeRecap } from "./lib/claude.mjs";
+import { issueBody, issueTitle, recapBody } from "./lib/issue.mjs";
 import { checkWithMmdc, embedDiagrams, ensureDiagrams, renderWithMmdc } from "./lib/mermaid.mjs";
 import { lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
 import { REVIEW_FILE, pickDue } from "./lib/review.mjs";
+import { isoWeek, weekEntries, weekStats } from "./lib/recap.mjs";
 import { nextDayNumber, nextSubtopic, trackFor, tunisDate } from "./lib/schedule.mjs";
 
 const NEWS_FEED = "https://spring.io/blog.atom";
 const NEWS_TIMEOUT_MS = 10_000;
 const SATURDAY = 6;
-
-function isoWeek(isoDate) {
-  const date = new Date(`${isoDate}T00:00:00Z`);
-  const thursday = new Date(date.getTime() + (4 - (date.getUTCDay() || 7)) * 86_400_000);
-  const firstDay = Date.UTC(thursday.getUTCFullYear(), 0, 1);
-  return Math.ceil(((thursday - firstDay) / 86_400_000 + 1) / 7);
-}
 
 const isNewsDay = (isoDate) =>
   new Date(`${isoDate}T00:00:00Z`).getUTCDay() === SATURDAY && isoWeek(isoDate) % 2 === 0;
@@ -34,6 +28,34 @@ export async function fetchSpringNews() {
   } catch {
     return [];
   }
+}
+
+const RECAP_TRACK_DAY = "kafka";
+const RECAP_TRACK = "weekly-recap";
+
+async function weeklyRecap({ client, history, today, repoRoot, day, blobUrl }) {
+  const entries = weekEntries(history, today);
+  const lessons = [];
+  for (const e of entries) {
+    const file = lessonPath(e.track, e.day, e.subtopic);
+    const lesson = await readFile(path.join(repoRoot, file), "utf8").catch(() => null);
+    if (lesson) lessons.push({ day: e.day, track: e.track, subtopic: e.subtopic, lesson, file });
+  }
+  if (!lessons.length) return null;
+  let question;
+  try {
+    question = await writeRecap(client, { lessons });
+  } catch (error) {
+    console.error(`Weekly recap skipped: ${error.message}`);
+    return null;
+  }
+  const week = `Week ${isoWeek(today)}`;
+  const lessonLinks = lessons.map((l) => ({ title: issueTitle(l.day, l.track, l.subtopic), url: blobUrl(l.file) }));
+  return {
+    question,
+    entry: { day, date: today, track: RECAP_TRACK, subtopic: week.toLowerCase().replace(" ", "-"), round: 1, type: "quiz", status: "open", passedOn: null },
+    issue: { title: issueTitle(day, RECAP_TRACK, week), body: recapBody({ stats: weekStats(entries), lessonLinks, questions: question.questions }) },
+  };
 }
 
 async function readReview(repoRoot) {
@@ -72,9 +94,10 @@ export async function runDaily({ now, client, check, render, fetchNews, repoRoot
     askFix: (md, errors) => fixDiagrams(client, md, errors),
     askAscii: (md) => asciiDiagrams(client, md),
   });
-  const question = await writeQuiz(client, { track, subtopic, lesson });
+  const quiz = await writeQuiz(client, { track, subtopic, lesson });
   const due = pickDue(await readReview(repoRoot), today, await openReviewIds(repoRoot));
-  question.questions.push(...due.map((item) => ({ ...item.question, reviewId: item.id, fromDay: item.fromDay, track: item.track })));
+  const reviewQuestions = due.map((item) => ({ ...item.question, reviewId: item.id, fromDay: item.fromDay, track: item.track }));
+  const question = { ...quiz, questions: [...quiz.questions, ...reviewQuestions] };
 
   const files = new Map();
   const lessonFile = lessonPath(track, day, subtopic);
@@ -85,13 +108,25 @@ export async function runDaily({ now, client, check, render, fetchNews, repoRoot
   const pending = pendingDir(day);
   files.set(`${pending}/question.json`, JSON.stringify({ ...question, day, date: today, track, subtopic, round }, null, 2) + "\n");
   const entry = { day, date: today, track, subtopic, round, type: question.type, status: "open", passedOn: null };
-  files.set(".daily/history.json", JSON.stringify([...history, entry], null, 2) + "\n");
+  const newEntries = [entry];
 
-  const lessonUrl = `https://github.com/${repository}/blob/main/${lessonFile}`;
-  const outside = new Map([
-    [path.join(tempDir, "issue-title.txt"), issueTitle(day, track, question.title)],
-    [path.join(tempDir, "issue-body.md"), issueBody({ lessonUrl, ...question })],
-  ]);
+  const blobUrl = (file) => `https://github.com/${repository}/blob/main/${file}`;
+  const issues = [{ title: issueTitle(day, track, question.title), body: issueBody({ lessonUrl: blobUrl(lessonFile), ...question }) }];
+
+  const recap = track === RECAP_TRACK_DAY ? await weeklyRecap({ client, history, today, repoRoot, day: day + 1, blobUrl }) : null;
+  if (recap) {
+    files.set(`${pendingDir(recap.entry.day)}/question.json`, JSON.stringify({ ...recap.question, day: recap.entry.day, date: today, track: RECAP_TRACK, subtopic: recap.entry.subtopic, round: 1 }, null, 2) + "\n");
+    newEntries.push(recap.entry);
+    issues.push(recap.issue);
+  }
+  files.set(".daily/history.json", JSON.stringify([...history, ...newEntries], null, 2) + "\n");
+
+  const outside = new Map(
+    issues.flatMap(({ title, body }, i) => [
+      [path.join(tempDir, `issue-${i + 1}-title.txt`), title],
+      [path.join(tempDir, `issue-${i + 1}-body.md`), body],
+    ]),
+  );
 
   const written = [...embedded.images];
   for (const [file, content] of [...[...files].map(([f, c]) => [path.join(repoRoot, f), c]), ...outside]) {

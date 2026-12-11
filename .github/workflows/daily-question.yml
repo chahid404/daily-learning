@@ -41,6 +41,8 @@ jobs:
       - name: Open Issue
         run: |
           gh label create daily --force
-          gh issue create --label daily --assignee "$GITHUB_REPOSITORY_OWNER" --title "$(cat "$RUNNER_TEMP/issue-title.txt")" --body-file "$RUNNER_TEMP/issue-body.md"
+          for title in "$RUNNER_TEMP"/issue-*-title.txt; do
+            gh issue create --label daily --assignee "$GITHUB_REPOSITORY_OWNER" --title "$(cat "$title")" --body-file "${title%-title.txt}-body.md"
+          done
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

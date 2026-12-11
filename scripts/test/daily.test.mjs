@@ -11,7 +11,8 @@ const choice = { kind: "choice", prompt: "p", choices: ["a", "b", "c", "d"], ans
 const blank = { kind: "blank", prompt: "x = ____;", choices: null, answer: "1", accepted: [], explanation: "e" };
 const quiz = { title: "Add numbers", summary: "Sum", questions: [choice, choice, blank] };
 
-function fakeClient({ failLesson = false, question = quiz } = {}) {
+function fakeClient({ failLesson = false, question = quiz, parses = [question] } = {}) {
+  const outputs = [...parses];
   return {
     beta: {
       messages: {
@@ -21,7 +22,7 @@ function fakeClient({ failLesson = false, question = quiz } = {}) {
         },
       },
     },
-    messages: { parse: async () => ({ stop_reason: "end_turn", parsed_output: question }) },
+    messages: { parse: async () => ({ stop_reason: "end_turn", parsed_output: outputs.length > 1 ? outputs.shift() : outputs[0] }) },
   };
 }
 
@@ -51,8 +52,8 @@ test("runDaily writes lesson, quiz, history and issue files", async () => {
   const history = JSON.parse(await read(".daily/history.json"));
   assert.equal(history.length, 1);
   assert.equal(history[0].status, "open");
-  assert.equal(await readFile(path.join(tempDir, "issue-title.txt"), "utf8"), "Day 001 · Spring Boot · Add numbers");
-  const body = await readFile(path.join(tempDir, "issue-body.md"), "utf8");
+  assert.equal(await readFile(path.join(tempDir, "issue-1-title.txt"), "utf8"), "Day 001 · Spring Boot · Add numbers");
+  const body = await readFile(path.join(tempDir, "issue-1-body.md"), "utf8");
   assert.ok(body.includes("https://github.com/me/learn/blob/main/lessons/spring-boot/day-001-auto-configuration.md"));
   assert.ok(body.includes("### Question 1 of 3 · Easy"));
 });
@@ -61,7 +62,7 @@ test("a Claude failure leaves history unchanged and writes nothing", async () =>
   const { repoRoot, tempDir } = await tempRepo();
   await assert.rejects(runDaily({ ...deps, client: fakeClient({ failLesson: true }), repoRoot, tempDir }), /boom/);
   assert.equal(await readFile(path.join(repoRoot, ".daily/history.json"), "utf8"), "[]\n");
-  await assert.rejects(access(path.join(tempDir, "issue-title.txt")));
+  await assert.rejects(access(path.join(tempDir, "issue-1-title.txt")));
 });
 
 test("due review items are appended after the 3 new questions", async () => {
@@ -72,4 +73,46 @@ test("due review items are appended after the 3 new questions", async () => {
   const question = JSON.parse(await readFile(path.join(repoRoot, ".daily/pending/day-001/question.json"), "utf8"));
   assert.equal(question.questions.length, 4);
   assert.deepEqual([question.questions[3].reviewId, question.questions[3].fromDay, question.questions[3].prompt], ["d1q2", 1, "old"]);
+});
+
+const SUNDAY = new Date("2026-12-20T09:00:00Z");
+const weekTracks = ["spring-boot", "data-structures", "algorithms", "system-design", "design-patterns", "microservices"];
+const recapQuiz = {
+  title: "Week 51",
+  summary: "Your week",
+  questions: [1, 2, 3, 4, 5].map((n) => ({ ...choice, prompt: `r${n}`, fromDay: n })),
+};
+
+async function weekRepo() {
+  const { repoRoot, tempDir } = await tempRepo();
+  await writeFile(path.join(repoRoot, "topics.yml"), "kafka:\n  - producers\n");
+  const history = weekTracks.map((track, i) => ({ day: i + 1, date: `2026-12-${14 + i}`, track, subtopic: "topic", round: 1, type: "quiz", status: "passed", passedOn: null, misses: i === 2 ? 2 : 0 }));
+  await writeFile(path.join(repoRoot, ".daily/history.json"), JSON.stringify(history));
+  for (const e of history) {
+    await mkdir(path.join(repoRoot, "lessons", e.track), { recursive: true });
+    await writeFile(path.join(repoRoot, `lessons/${e.track}/day-00${e.day}-topic.md`), `# Lesson ${e.day}`);
+  }
+  return { repoRoot, tempDir };
+}
+
+test("Sunday creates the Kafka day then a recap day with two Issue files", async () => {
+  const { repoRoot, tempDir } = await weekRepo();
+  await runDaily({ ...deps, now: SUNDAY, client: fakeClient({ parses: [quiz, recapQuiz] }), repoRoot, tempDir });
+  const history = JSON.parse(await readFile(path.join(repoRoot, ".daily/history.json"), "utf8"));
+  assert.deepEqual(history.slice(-2).map((e) => [e.day, e.track, e.type]), [[7, "kafka", "quiz"], [8, "weekly-recap", "quiz"]]);
+  assert.equal(await readFile(path.join(tempDir, "issue-1-title.txt"), "utf8"), "Day 007 · Kafka · Add numbers");
+  assert.equal(await readFile(path.join(tempDir, "issue-2-title.txt"), "utf8"), "Day 008 · Weekly Recap · Week 51");
+  const body = await readFile(path.join(tempDir, "issue-2-body.md"), "utf8");
+  assert.ok(body.includes("Passed: 6") && body.includes("Weakest track: Algorithms"));
+  assert.ok(body.includes("### Question 1 of 5"));
+  const recap = JSON.parse(await readFile(path.join(repoRoot, ".daily/pending/day-008/question.json"), "utf8"));
+  assert.deepEqual([recap.questions.length, recap.questions[2].fromDay, recap.questions[2].track], [5, 3, "algorithms"]);
+});
+
+test("no recap when the week is empty", async () => {
+  const { repoRoot, tempDir } = await tempRepo();
+  await writeFile(path.join(repoRoot, "topics.yml"), "kafka:\n  - producers\n");
+  await runDaily({ ...deps, now: SUNDAY, client: fakeClient(), repoRoot, tempDir });
+  await assert.rejects(access(path.join(tempDir, "issue-2-title.txt")));
+  assert.equal(JSON.parse(await readFile(path.join(repoRoot, ".daily/history.json"), "utf8")).length, 1);
 });
