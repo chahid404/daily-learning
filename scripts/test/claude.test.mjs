@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { RefusalError, asciiDiagrams, checkBlank, fixDiagrams, gradeTheory, writeLesson, writeQuiz } from "../lib/claude.mjs";
+import { RefusalError, asciiDiagrams, checkBlank, explainWhy, fixDiagrams, gradeTheory, writeLesson, writeQuiz } from "../lib/claude.mjs";
 
 function fakeClient({ create = [], parse = [] }) {
   const calls = { create: [], parse: [] };
@@ -125,4 +125,13 @@ test("truncated output throws", async () => {
 test("empty text throws", async () => {
   const client = fakeClient({ create: [textResponse("  \n")] });
   await assert.rejects(writeLesson(client, { track: "kafka", subtopic: "x", round: 1 }), /no text/);
+});
+
+test("explainWhy wraps the owner's text in question tags and returns text", async () => {
+  const client = fakeClient({ parse: [parsed({ text: "Because." })] });
+  const input = { question: { prompt: "p", choices: ["a", "b"] }, answer: null, explanation: null, revealed: false, ask: "why B", lesson: "L" };
+  assert.equal(await explainWhy(client, input), "Because.");
+  const content = client.calls.parse[0].messages[0].content;
+  assert.match(content, /<question>\nwhy B\n<\/question>/);
+  assert.match(content, /not answered yet/i);
 });

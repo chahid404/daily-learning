@@ -1,6 +1,6 @@
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { ASCII_DIAGRAMS_SYSTEM, BLANK_SYSTEM, FIX_DIAGRAMS_SYSTEM, GRADE_SYSTEM, LESSON_SYSTEM, QUIZ_SYSTEM, blankPrompt, fixDiagramsPrompt, gradePrompt, lessonPrompt, quizPrompt } from "./prompts.mjs";
+import { ASCII_DIAGRAMS_SYSTEM, BLANK_SYSTEM, WHY_SYSTEM, whyPrompt, FIX_DIAGRAMS_SYSTEM, GRADE_SYSTEM, LESSON_SYSTEM, QUIZ_SYSTEM, blankPrompt, fixDiagramsPrompt, gradePrompt, lessonPrompt, quizPrompt } from "./prompts.mjs";
 
 const SONNET = "claude-sonnet-5-5";
 const HAIKU = "claude-haiku-5-5";
@@ -31,6 +31,8 @@ export const QuizSchema = z.object({
 });
 
 const BlankSchema = z.object({ correct: z.boolean() });
+
+const WhySchema = z.object({ text: z.string() });
 
 const GradeSchema = z.object({
   score: z.number().int().min(0).max(10),
@@ -126,4 +128,9 @@ export async function checkBlank(client, input) {
 
 export function gradeTheory(client, input) {
   return haikuParsed(client, GradeSchema, GRADE_SYSTEM, gradePrompt(input));
+}
+
+export async function explainWhy(client, input) {
+  const { text } = await haikuParsed(client, WhySchema, WHY_SYSTEM, whyPrompt(input));
+  return text;
 }

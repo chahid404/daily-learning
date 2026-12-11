@@ -2,11 +2,11 @@ import Anthropic from "@anthropic-ai/sdk";
 import { copyFile, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
-import { checkBlank, gradeTheory } from "./lib/claude.mjs";
+import { checkBlank, explainWhy, gradeTheory } from "./lib/claude.mjs";
 import { grade } from "./lib/gradeFlow.mjs";
 import { parseDayFromTitle } from "./lib/issue.mjs";
 import { runTests } from "./lib/javaRunner.mjs";
-import { pad3, pendingDir } from "./lib/repoFiles.mjs";
+import { lessonPath, pad3, pendingDir } from "./lib/repoFiles.mjs";
 import { tunisDate } from "./lib/schedule.mjs";
 
 const writeInRepo = async (repoRoot, file, content) => {
@@ -38,6 +38,12 @@ function repoDeps(repoRoot, client) {
     readReadme: () => readFile(path.join(repoRoot, "README.md"), "utf8"),
     gradeTheory: (input) => gradeTheory(client, input),
     checkBlank: (input) => checkBlank(client, input),
+    explainWhy: (input) => explainWhy(client, input),
+    readLesson: async (day) => {
+      const entry = (await readJson(".daily/history.json")).find((e) => e.day === day);
+      if (!entry) return "";
+      return readFile(path.join(repoRoot, lessonPath(entry.track, day, entry.subtopic)), "utf8").catch(() => "");
+    },
     runTests: async ({ day, className, source }) => {
       const testName = `${className}Test.java`;
       const stagedTest = `src/test/java/daily/day${pad3(day)}/${testName}`;

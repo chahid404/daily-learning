@@ -141,3 +141,39 @@ test("quiz blank falls back to Claude when text does not match", async () => {
 test("/skip on a quiz skips the day", async () => {
   assert.equal((await run(quizPending, "/skip")).status, "skip");
 });
+
+const whyDeps = (results) => {
+  const calls = [];
+  const deps = {
+    ...at(results),
+    explainWhy: async (input) => (calls.push(input), "Because of X."),
+    readLesson: async (day) => `LESSON ${day}`,
+  };
+  return { deps, calls };
+};
+
+test("why targets the last done question and writes nothing", async () => {
+  const { deps, calls } = whyDeps([correct("A")]);
+  const r = await run(quizPending, "/why", deps);
+  assert.deepEqual([r.status, r.reply, r.writes], ["why", "Because of X.", []]);
+  assert.deepEqual(calls[0], { question: choiceQ("A"), answer: "A", explanation: "why", revealed: true, ask: "", lesson: "LESSON 5" });
+});
+
+test("why before answering hides the answer", async () => {
+  const { deps, calls } = whyDeps([]);
+  await run(quizPending, "/why 2 what is B", deps);
+  assert.deepEqual(calls[0], { question: choiceQ("B"), answer: null, explanation: null, revealed: false, ask: "what is B", lesson: "LESSON 5" });
+});
+
+test("why on a review question reads its source lesson", async () => {
+  const pending = { ...quizPending, questions: [...quizPending.questions, { ...choiceQ("C"), reviewId: "d2q1", fromDay: 2 }] };
+  const { deps, calls } = whyDeps([]);
+  deps.readPending = async () => pending;
+  await run(pending, "/why 4", deps);
+  assert.equal(calls[0].lesson, "LESSON 2");
+});
+
+test("why on a non-quiz day replies quiz days only", async () => {
+  const r = await run(theory, "/why");
+  assert.deepEqual([r.status, r.reply], ["why", "`/why` works on quiz days only."]);
+});

@@ -4,6 +4,8 @@ const MIN_THEORY_LENGTH = 40;
 
 export function parseAnswer(body, type) {
   const text = body.replace(/\r\n/g, "\n");
+  const why = /^\s*\/why\b[ \t]*(\d+)?[ \t]*([\s\S]*)$/i.exec(text);
+  if (why) return { kind: "why", number: why[1] ? Number(why[1]) : null, text: why[2].trim() };
   if (text.split("\n")[0].trim().toLowerCase() === "/skip") return { kind: "skip" };
   if (type === "quiz") return parseQuiz(text);
   if (type === "code") {

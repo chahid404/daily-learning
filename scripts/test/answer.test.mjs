@@ -69,3 +69,9 @@ test("choiceLetter and blankMatches are forgiving", () => {
   assert.ok(blankMatches("new TreeMap<>( params );", item));
   assert.ok(!blankMatches("new HashMap<>(params)", item));
 });
+
+test("/why forms parse to number and text", () => {
+  assert.deepEqual(parseAnswer("/why", "quiz"), { kind: "why", number: null, text: "" });
+  assert.deepEqual(parseAnswer("/WHY 2 why not B?", "quiz"), { kind: "why", number: 2, text: "why not B?" });
+  assert.deepEqual(parseAnswer("/why is volatile needed\nand when", "code"), { kind: "why", number: null, text: "is volatile needed\nand when" });
+});

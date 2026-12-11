@@ -12,12 +12,31 @@ const toJson = (value) => JSON.stringify(value, null, 2) + "\n";
 const answerMarkdown = (pending, ...sections) =>
   [`# Day ${pad3(pending.day)} · ${pending.title}`, `## Question\n\n${pending.question}`, ...sections].join("\n\n") + "\n";
 
+async function why(day, pending, { number, text }, deps) {
+  if (pending.type !== "quiz") return result("why", "`/why` works on quiz days only.");
+  const { results = [] } = await deps.readQuizState(day);
+  const { questions } = pending;
+  const index = number >= 1 && number <= questions.length ? number - 1 : Math.max(0, results.length - 1);
+  const question = questions[index];
+  const revealed = index < results.length;
+  const reply = await deps.explainWhy({
+    question,
+    answer: revealed ? question.answer : null,
+    explanation: revealed ? question.explanation : null,
+    revealed,
+    ask: text,
+    lesson: await deps.readLesson(question.fromDay ?? day),
+  });
+  return result("why", reply);
+}
+
 export async function grade({ day, body, today, deps }) {
   const pending = await deps.readPending(day);
   if (!pending) return result("invalid", "This day is already closed or unknown.");
 
   const answer = parseAnswer(body, pending.type);
   if (answer.kind === "invalid") return result("invalid", answer.reason);
+  if (answer.kind === "why") return why(day, pending, answer, deps);
 
   const history = await deps.readHistory();
   const finish = async (status, extraWrites, moves, reply, detail = "") => {
