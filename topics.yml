@@ -1,0 +1,124 @@
+spring-boot:
+  - auto-configuration
+  - starters
+  - profiles
+  - "@ConfigurationProperties"
+  - bean lifecycle
+  - REST controllers
+  - validation
+  - ProblemDetail error handling
+  - WebFlux vs MVC
+  - virtual threads
+  - JPA N+1 problem
+  - transactions and propagation
+  - Flyway migrations
+  - Spring Data JDBC
+  - security filter chain
+  - JWT resource server
+  - OAuth2 login
+  - method security
+  - Actuator
+  - Micrometer tracing
+  - Testcontainers
+  - native image
+data-structures:
+  - arrays and strings
+  - two pointers
+  - HashMap internals
+  - sets
+  - LinkedHashMap as LRU cache
+  - stacks
+  - queues
+  - deques
+  - monotonic stack
+  - heaps
+  - trees
+  - binary search tree
+  - trie
+  - graphs
+  - union-find
+  - segment tree
+  - ConcurrentHashMap
+algorithms:
+  - sorting
+  - binary search variants
+  - recursion
+  - backtracking
+  - BFS
+  - DFS
+  - topological sort
+  - Dijkstra
+  - dynamic programming 1D
+  - dynamic programming 2D
+  - knapsack
+  - greedy
+  - sliding window
+  - intervals
+  - bit tricks
+system-design:
+  - load balancing
+  - caching
+  - CDN
+  - consistent hashing
+  - replication
+  - sharding
+  - CAP and PACELC
+  - database indexes
+  - URL shortener
+  - rate limiter
+  - news feed
+  - chat system
+  - idempotency
+  - retries
+  - backpressure
+  - circuit breakers
+  - search
+  - payment ledger
+  - multi-region
+design-patterns:
+  - builder
+  - factory
+  - singleton
+  - adapter
+  - decorator
+  - proxy and Spring AOP
+  - strategy
+  - observer
+  - template method
+  - chain of responsibility
+  - patterns inside Spring
+  - records replacing boilerplate patterns
+  - sealed types
+  - pattern matching replacing visitor
+microservices:
+  - service boundaries
+  - DDD bounded contexts
+  - sync vs async communication
+  - API gateway
+  - service discovery
+  - saga
+  - outbox pattern
+  - distributed transactions
+  - Resilience4j
+  - observability
+  - config management
+  - contract testing
+  - API versioning
+kafka:
+  - topics
+  - partitions
+  - offsets
+  - consumer groups
+  - delivery semantics
+  - idempotent producer
+  - transactions
+  - rebalancing
+  - ordering and keys
+  - retries
+  - dead-letter topics
+  - Spring Kafka listeners
+  - error handlers
+  - Testcontainers for Kafka
+  - Kafka Streams basics
+  - schema registry
+  - KRaft
