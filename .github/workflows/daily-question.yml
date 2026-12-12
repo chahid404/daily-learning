@@ -2,9 +2,10 @@ name: Daily question
 
 on:
   schedule:
-    # Tunis time (UTC+1, no DST): 09:30 Monday to Friday, 11:00 Saturday and Sunday.
-    - cron: "30 8 * * 1-5"
-    - cron: "0 10 * * 0,6"
+    # Tunis time (UTC+1, no DST): 09:37 Monday to Friday, 11:07 Saturday and Sunday.
+    # GitHub can drop scheduled runs, so each day has two backups, 2 and 4 hours later.
+    - cron: "37 8,10,12 * * 1-5"
+    - cron: "7 10,12,14 * * 0,6"
   workflow_dispatch:
 
 permissions:
@@ -22,16 +23,27 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: main
+      - name: Skip a scheduled run if today's lesson exists
+        id: today
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && jq -e --arg d "$(TZ=Africa/Tunis date +%F)" 'any(.[]; .date == $d)' .daily/history.json; then
+            echo "done=true" >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/setup-node@v4
+        if: steps.today.outputs.done != 'true'
         with:
           node-version: 22
       - run: npm ci
+        if: steps.today.outputs.done != 'true'
       - run: npm i -g @mermaid-js/mermaid-cli@12.2.0
+        if: steps.today.outputs.done != 'true'
       - name: Write lesson and question
+        if: steps.today.outputs.done != 'true'
         run: node scripts/daily.mjs
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: Commit and push
+        if: steps.today.outputs.done != 'true'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -39,6 +51,7 @@ jobs:
           git commit -m "chore: day $(jq -r 'map(.day) | max | tostring | ("000" + .)[-3:]' .daily/history.json) lesson and question"
           git push
       - name: Open Issue
+        if: steps.today.outputs.done != 'true'
         run: |
           gh label create daily --force
           for title in "$RUNNER_TEMP"/issue-*-title.txt; do

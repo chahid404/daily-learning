@@ -34,7 +34,7 @@ Days passed: 3
 
 ```mermaid
 sequenceDiagram
-    participant Cron as GitHub Actions (09:30 weekdays, 11:00 weekends)
+    participant Cron as GitHub Actions (09:37 weekdays, 11:07 weekends)
     participant Claude as Claude API
     participant Repo as Repo
     participant Me as Me (GitHub mobile)

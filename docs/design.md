@@ -80,7 +80,7 @@ to keep the "stay up to date" goal.
 
 ### Flow 1: daily question (`daily-question.yml`)
 
-- Trigger: cron `30 8 * * 1-5` (09:30 Tunis, weekdays), `0 10 * * 0,6` (11:00 Tunis, weekends) and manual `workflow_dispatch`.
+- Trigger: cron `37 8,10,12 * * 1-5` (09:37 Tunis, weekdays), `7 10,12,14 * * 0,6` (11:07 Tunis, weekends), where the 2nd and 3rd times are backups that skip if the day already has a lesson, and manual `workflow_dispatch`.
 - Pick today's track from the weekday, then a subtopic not used yet (from `history.json`).
 - **Lesson first.** Ask Claude (`claude-sonnet-5-5`) for a lesson on the subtopic, saved to
   `lessons/<track>/day-NNN-<slug>.md`. Fixed structure:
