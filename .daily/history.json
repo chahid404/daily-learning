@@ -48,5 +48,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 6,
+    "date": "2026-12-14",
+    "track": "spring-boot",
+    "subtopic": "auto-configuration",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
