@@ -58,5 +58,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 7,
+    "date": "2026-12-15",
+    "track": "data-structures",
+    "subtopic": "arrays and strings",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

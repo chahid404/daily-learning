@@ -1,0 +1,54 @@
+{
+  "type": "quiz",
+  "title": "Arrays and Strings: Daily Quiz",
+  "summary": "Arrays give O(1) access by index, but their size is fixed.\nStrings are immutable, so every change creates a new String.\nUse equals() to compare text, StringBuilder in loops, and two pointers for palindromes.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "How does reading `arr[3]` from an array work?",
+      "choices": [
+        "It checks every element until it reaches index 3.",
+        "It sorts the array first, then reads index 3.",
+        "It jumps straight to the address start + 3 × element size.",
+        "It copies the whole array first, then reads index 3."
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "Array elements sit side by side and have the same size. The computer calculates the address directly, so the time does not grow with array size.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "What does the `==` operator compare when you use it on two String objects?",
+      "choices": [
+        "The text inside the two Strings.",
+        "The hash codes of the two Strings.",
+        "The length of the two Strings.",
+        "The object references, meaning whether they are the same object."
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "The == operator checks if both variables point to the same object. Use equals() to compare the text, for example `a.equals(b)`.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "Java `char` uses UTF-16. An emoji needs ____ `char` values.",
+      "choices": null,
+      "answer": "two",
+      "accepted": [
+        "2"
+      ],
+      "explanation": "UTF-16 stores some symbols as two code units. Emoji are one example. Use codePoints() when you need the full Unicode character.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 7,
+  "date": "2026-12-15",
+  "track": "data-structures",
+  "subtopic": "arrays and strings",
+  "round": 1
+}
