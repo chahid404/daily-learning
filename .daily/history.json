@@ -46,8 +46,9 @@
     "subtopic": "service boundaries",
     "round": 1,
     "type": "quiz",
-    "status": "open",
-    "passedOn": null
+    "status": "passed",
+    "passedOn": "2026-12-15",
+    "misses": 1
   },
   {
     "day": 6,

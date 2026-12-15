@@ -17,9 +17,9 @@ A passed answer becomes a commit in this repo.
 ## Progress
 
 <!-- stats:start -->
-Streak: 1
+Streak: 0
 
-Days passed: 3
+Days passed: 4
 
 - kafka: 0
 - spring-boot: 0
@@ -27,7 +27,7 @@ Days passed: 3
 - algorithms: 0
 - system-design: 0
 - design-patterns: 3
-- microservices: 0
+- microservices: 1
 <!-- stats:end -->
 
 ## How it works
