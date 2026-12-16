@@ -69,5 +69,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 8,
+    "date": "2026-12-16",
+    "track": "algorithms",
+    "subtopic": "sorting",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
