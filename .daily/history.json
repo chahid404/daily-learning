@@ -57,8 +57,9 @@
     "subtopic": "auto-configuration",
     "round": 1,
     "type": "quiz",
-    "status": "open",
-    "passedOn": null
+    "status": "passed",
+    "passedOn": "2026-12-17",
+    "misses": 0
   },
   {
     "day": 7,
