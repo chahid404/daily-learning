@@ -4,6 +4,11 @@
       "status": "correct",
       "given": "C",
       "missed": false
+    },
+    {
+      "status": "correct",
+      "given": "D",
+      "missed": false
     }
   ]
 }
