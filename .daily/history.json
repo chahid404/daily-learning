@@ -81,5 +81,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 9,
+    "date": "2026-12-17",
+    "track": "system-design",
+    "subtopic": "load balancing",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

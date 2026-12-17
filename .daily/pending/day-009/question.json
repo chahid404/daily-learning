@@ -1,0 +1,56 @@
+{
+  "type": "quiz",
+  "title": "Load Balancing Basics Quiz",
+  "summary": "A load balancer sends each request to one of many servers.\nIt gives you scale, availability, and safe deploys.\nUse health checks, avoid sticky sessions, and run more than one balancer.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "Some requests take much longer than others. Which strategy is the best fit for spreading this traffic?",
+      "choices": [
+        "Weighted round robin, giving strong servers more requests",
+        "Round robin, sending requests in order",
+        "IP hash, sending each client to the same server",
+        "Least connections, picking the server with the fewest active requests"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "Least connections sends new work to the least busy server. Slow requests then do not pile up on one server. Round robin ignores how much work each server already has.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Why would you choose L7 load balancing instead of L4?",
+      "choices": [
+        "It does not need health checks.",
+        "It can route requests by HTTP path, such as /api and /images.",
+        "It is faster because it skips the TCP layer.",
+        "It works without reading any HTTP data."
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "L7 reads HTTP data like the URL path and headers. It can send /api and /images to different server groups. L4 only sees IP and port, so it cannot make that choice.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "A health check that only confirms the process is running can miss a broken database connection. This kind of check is called a ____ health check.",
+      "choices": null,
+      "answer": "shallow",
+      "accepted": [
+        "Shallow",
+        "shallow check",
+        "Shallow check"
+      ],
+      "explanation": "A shallow health check only tests that the process is up. A deeper check can also test the database and other needed parts. Use a deeper check when the server depends on them.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 9,
+  "date": "2026-12-17",
+  "track": "system-design",
+  "subtopic": "load balancing",
+  "round": 1
+}
