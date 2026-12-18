@@ -92,5 +92,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 10,
+    "date": "2026-12-18",
+    "track": "design-patterns",
+    "subtopic": "adapter",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
