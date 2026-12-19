@@ -102,5 +102,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 11,
+    "date": "2026-12-19",
+    "track": "microservices",
+    "subtopic": "DDD bounded contexts",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

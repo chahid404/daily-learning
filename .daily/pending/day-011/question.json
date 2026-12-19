@@ -1,0 +1,52 @@
+{
+  "type": "quiz",
+  "title": "DDD Bounded Contexts: Daily Quiz",
+  "summary": "A bounded context is a border where one model and one language apply.\nEach context owns its model, code and data, and shares only small contracts like events.\nA context should map to one team and one data store, and an anti-corruption layer translates foreign models.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is a **bounded context**?",
+      "choices": [
+        "A list of every event that a company publishes",
+        "A layer that calls other services in a fixed order",
+        "A border around one domain model where one meaning applies",
+        "A shared database that all services read and write"
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "A bounded context is a border around one model. Inside it, each word has one clear meaning, such as 'Product' in Sales having a price.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Two teams use the word 'Account'. Sales means a billing record. Support means a login. What is the best design?",
+      "choices": [
+        "Rename all accounts to customers across the company",
+        "Store both meanings in one table with a type column",
+        "Use one shared Account class for both teams",
+        "Create two contexts, each with its own Account model and a small contract between them"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "Each team needs its own meaning of 'Account'. Separate contexts keep each model clean, and a small contract lets them share only what they need.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "explain",
+      "prompt": "Explain in 2–3 sentences how an **anti-corruption layer (ACL)** protects your model from another context.",
+      "choices": null,
+      "answer": "",
+      "accepted": [],
+      "explanation": "An ACL is code that translates another context's model into yours. It keeps foreign terms and classes out of your code.",
+      "rubric": "Good answers cover: (1) the ACL sits at the border between two contexts; (2) it translates the other context's contract or model into your own model; (3) it keeps foreign classes and terms out of your code, so your model stays clean.",
+      "modelAnswer": "An anti-corruption layer sits at the border between two contexts. It translates the other context's event or model into your own model. This keeps foreign terms and classes out of your code, so your model stays clean."
+    }
+  ],
+  "day": 11,
+  "date": "2026-12-19",
+  "track": "microservices",
+  "subtopic": "DDD bounded contexts",
+  "round": 1
+}
