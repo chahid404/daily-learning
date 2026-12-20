@@ -1,0 +1,87 @@
+{
+  "type": "quiz",
+  "title": "Weekly recap: Days 6 to 11",
+  "summary": "This recap checks five key ideas from the past week. Each question comes from a different lesson.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "How would you find out why a Spring Boot auto-configured bean did not appear?",
+      "choices": [
+        "D. Add @ComponentScan to every auto-configuration class",
+        "B. Run the app with --debug and read the condition report",
+        "A. Guess and add the bean by hand",
+        "C. Delete the AutoConfiguration.imports file"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "The --debug flag prints which conditions matched. A condition is a rule that must pass before a bean is created. Example: a missing class on the classpath shows as a failed @ConditionalOnClass.",
+      "fromDay": 6,
+      "track": "spring-boot"
+    },
+    {
+      "kind": "choice",
+      "prompt": "Why would you use StringBuilder instead of + to build text in a loop?",
+      "choices": [
+        "A. StringBuilder makes the text immutable",
+        "B. Each + copies the whole String, so the loop becomes O(n²)",
+        "C. Java does not allow + inside a loop",
+        "D. StringBuilder compares strings faster"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "Each + creates a new String and copies the old text. StringBuilder changes one buffer instead. Example: 1000 appends with + copy more and more text each time.",
+      "fromDay": 7,
+      "track": "data-structures"
+    },
+    {
+      "kind": "choice",
+      "prompt": "Why would you choose a stable sort when you sort a list by city?",
+      "choices": [
+        "C. It removes duplicate items from the list",
+        "B. Items with equal keys keep their earlier order",
+        "A. It is always faster than any other sort",
+        "D. It uses no extra memory at all"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A stable sort keeps equal items in their input order. Example: names sorted by name first stay in name order inside each city.",
+      "fromDay": 8,
+      "track": "algorithms"
+    },
+    {
+      "kind": "choice",
+      "prompt": "A load balancer keeps sending traffic to a server that is down. What should you add?",
+      "choices": [
+        "C. Sticky sessions for all users",
+        "B. A health check that removes failed servers from the pool",
+        "D. A longer timeout for each request",
+        "A. A higher round robin weight on that server"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A health check finds servers that fail. The balancer then stops sending them requests. Example: a call to /actuator/health fails, so the server leaves the pool.",
+      "fromDay": 9,
+      "track": "system-design"
+    },
+    {
+      "kind": "choice",
+      "prompt": "Two teams use the word Customer in different ways. What should you do?",
+      "choices": [
+        "B. Create separate bounded contexts, each with its own Customer model",
+        "C. Let both services read the same database table",
+        "A. Put one shared Customer class in a common library for all services",
+        "D. Merge all services into one to avoid the problem"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A bounded context is a border around one model. Each context owns its own meaning of a word. Example: Sales stores credit limits for Customer, while Support stores tickets.",
+      "fromDay": 11,
+      "track": "microservices"
+    }
+  ],
+  "day": 13,
+  "date": "2026-12-20",
+  "track": "weekly-recap",
+  "subtopic": "week-51",
+  "round": 1
+}

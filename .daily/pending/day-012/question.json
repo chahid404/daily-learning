@@ -1,0 +1,54 @@
+{
+  "type": "quiz",
+  "title": "Kafka Topics: Partitions, Keys and Order",
+  "summary": "A topic is a named log split into partitions.\nSame key goes to same partition, and order is kept only inside one partition.\nConsumer groups share partitions, and retention deletes data by time or size, not by reads.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "A producer sends several records with the key `customer-1`. Why do these records stay in order for consumers?",
+      "choices": [
+        "The same key goes to the same partition, and Kafka keeps order inside one partition.",
+        "Kafka sorts the whole topic by key before storing it.",
+        "Retention keeps records with the same key next to each other.",
+        "Consumers sort the records by key when they read them."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "Kafka hashes the key to pick a partition. Each partition is an ordered log, so records with one key stay in order. Records in other partitions have no order compared to them.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "A topic has 4 partitions. A consumer group has 6 consumers. What happens to the group?",
+      "choices": [
+        "Kafka sends each record to all 6 consumers at the same time.",
+        "Two consumers sit idle and get no records.",
+        "Each consumer reads every record from all 4 partitions.",
+        "Kafka adds 2 new partitions to match the consumers."
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "Each partition goes to only one consumer in a group. With 4 partitions, only 4 consumers can work. The other 2 wait without records.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "Fill in the gap. For safety in production, set the replication factor to `____` and `min.insync.replicas` to 2. This lets the topic survive one broker failure.",
+      "choices": null,
+      "answer": "3",
+      "accepted": [
+        "three"
+      ],
+      "explanation": "A replication factor of 3 keeps three copies of each partition. With min.insync.replicas set to 2, writes still work if one broker fails. A replication factor of 1 loses data when that one broker fails.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 12,
+  "date": "2026-12-20",
+  "track": "kafka",
+  "subtopic": "topics",
+  "round": 1
+}
