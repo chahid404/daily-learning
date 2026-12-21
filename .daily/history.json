@@ -90,8 +90,9 @@
     "subtopic": "load balancing",
     "round": 1,
     "type": "quiz",
-    "status": "open",
-    "passedOn": null
+    "status": "passed",
+    "passedOn": "2026-12-21",
+    "misses": 1
   },
   {
     "day": 10,

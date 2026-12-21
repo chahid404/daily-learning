@@ -15,5 +15,27 @@
     },
     "dueDate": "2026-12-18",
     "stage": 1
+  },
+  {
+    "id": "d9q1",
+    "fromDay": 9,
+    "track": "system-design",
+    "question": {
+      "kind": "choice",
+      "prompt": "Some requests take much longer than others. Which strategy is the best fit for spreading this traffic?",
+      "choices": [
+        "Weighted round robin, giving strong servers more requests",
+        "Round robin, sending requests in order",
+        "IP hash, sending each client to the same server",
+        "Least connections, picking the server with the fewest active requests"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "Least connections sends new work to the least busy server. Slow requests then do not pile up on one server. Round robin ignores how much work each server already has.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    "dueDate": "2026-12-24",
+    "stage": 1
   }
 ]
