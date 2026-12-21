@@ -19,14 +19,14 @@ A passed answer becomes a commit in this repo.
 <!-- stats:start -->
 Streak: 0
 
-Days passed: 8
+Days passed: 9
 
 - kafka: 0
 - spring-boot: 1
 - data-structures: 1
 - algorithms: 1
 - system-design: 1
-- design-patterns: 3
+- design-patterns: 4
 - microservices: 1
 <!-- stats:end -->
 

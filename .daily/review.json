@@ -13,7 +13,7 @@
       "rubric": "1. A service that owns its data can change its schema without breaking other services. 2. A shared database couples services, so one table change can break both. 3. Other services should use the owner's public API or events to get data.",
       "modelAnswer": "A service should own its data so it can change its tables without breaking others. If two services share one database, a change for one service can break the other. Other services should ask the owner through its API instead."
     },
-    "dueDate": "2026-12-18",
+    "dueDate": "2026-12-24",
     "stage": 1
   },
   {
