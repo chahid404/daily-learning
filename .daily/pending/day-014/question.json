@@ -1,0 +1,55 @@
+{
+  "type": "quiz",
+  "title": "Spring Boot starters: daily quiz",
+  "summary": "A starter is one dependency that brings a tested group of libraries.\nAuto-configuration creates default beans when matching libraries are on the classpath.\nYour own bean always wins over the default bean.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is a Spring Boot starter?",
+      "choices": [
+        "A server that runs your app",
+        "A file that lists all bean names",
+        "A class that holds your business logic",
+        "A dependency that brings a group of matched libraries"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "A starter is a dependency. It pulls in a set of libraries for one purpose, such as web or JPA. It holds almost no code.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Your app uses the web starter. You also define your own `ObjectMapper` bean. What does Spring Boot do?",
+      "choices": [
+        "It stops the app with an error",
+        "It backs off and uses your bean",
+        "It creates two `ObjectMapper` beans",
+        "It skips your bean and uses its default"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "This is the back off rule. If you define a bean, Boot does not create its default version of that bean. Your bean is used.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "You want to use Jetty instead of Tomcat. In your build file, you must exclude ____ from the web starter. Type the artifact name.",
+      "choices": null,
+      "answer": "spring-boot-starter-tomcat",
+      "accepted": [
+        "spring-boot-starter-tomcat",
+        "starter-tomcat"
+      ],
+      "explanation": "Adding Jetty alone is not enough. You must remove the Tomcat starter first, then add the Jetty starter.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 14,
+  "date": "2026-12-21",
+  "track": "spring-boot",
+  "subtopic": "starters",
+  "round": 1
+}
