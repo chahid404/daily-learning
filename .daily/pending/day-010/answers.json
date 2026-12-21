@@ -9,6 +9,11 @@
       "status": "correct",
       "given": "C",
       "missed": false
+    },
+    {
+      "status": "correct",
+      "given": "throw",
+      "missed": false
     }
   ]
 }
