@@ -144,5 +144,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 15,
+    "date": "2026-12-22",
+    "track": "data-structures",
+    "subtopic": "two pointers",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

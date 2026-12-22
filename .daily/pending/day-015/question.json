@@ -1,0 +1,56 @@
+{
+  "type": "quiz",
+  "title": "Two Pointers: Quick Quiz",
+  "summary": "Two pointers use two indexes that move by clear rules. Each move removes choices, so you skip many pairs. This gives O(n) time with O(1) extra memory on sorted data.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "In a sorted array, you use opposite-end pointers to find a pair that adds up to a target. The current sum is too big. Which move should you make?",
+      "choices": [
+        "Move right one step to the left",
+        "Move both pointers toward the middle at once",
+        "Restart both pointers at the start",
+        "Move left one step to the right"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A bigger value on the right makes the sum bigger. Moving right one step left lowers the sum. Moving left would only make the sum larger.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "You have a sorted array of timestamps. You want to remove duplicates in place using a slow pointer and a fast pointer. What does the slow pointer mark?\n\n```java\nint slow = 0;\nfor (int fast = 1; fast < nums.length; fast++) {\n    if (nums[fast] != nums[slow]) {\n        slow++;\n        nums[slow] = nums[fast];\n    }\n}\n```",
+      "choices": [
+        "The number of duplicate values found so far",
+        "The position of the next value to read",
+        "The index of the largest value in the array",
+        "The end of the unique part of the array"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "The slow pointer marks the last position of the unique section. The fast pointer scans ahead and finds new values. A new value is copied to the position after slow.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "You want to avoid integer overflow when adding two large int values in Java. Complete the cast:\n\n```java\nlong sum = ____ nums[left] + nums[right];\n```",
+      "choices": null,
+      "answer": "(long)",
+      "accepted": [
+        "(long)",
+        "( long )",
+        "long"
+      ],
+      "explanation": "Casting one value to long makes the addition use 64-bit math. This prevents the result from wrapping to a negative number. The cast must come before the addition.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 15,
+  "date": "2026-12-22",
+  "track": "data-structures",
+  "subtopic": "two pointers",
+  "round": 1
+}
