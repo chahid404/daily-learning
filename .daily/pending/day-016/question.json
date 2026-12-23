@@ -1,0 +1,56 @@
+{
+  "type": "quiz",
+  "title": "Binary Search Variants: Lower and Upper Bound",
+  "summary": "Binary search can find the first position where a condition becomes true.\nLower bound gives the first index where a[i] is at least the target. Upper bound gives the first index where a[i] is greater than the target.\nUse a half-open range and the template lo < hi, so the loop stops at the right index.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What does lowerBound(a, x) return for a sorted array a?",
+      "choices": [
+        "The last index where a[i] is less than x",
+        "The index of any element equal to x",
+        "The first index where a[i] is greater than or equal to x",
+        "The number of elements equal to x"
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "Lower bound returns the first index where a[i] >= x. If no value qualifies, it returns a.length. For example, in [1, 2, 4, 4], lowerBound for 4 is index 2.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "In a sorted array with duplicates, how do you count how many times x appears?",
+      "choices": [
+        "Use lowerBound(a, x) minus 1",
+        "Call Arrays.binarySearch and use the returned index",
+        "Use upperBound(a, x) minus lowerBound(a, x)",
+        "Use upperBound(a, x) plus lowerBound(a, x)"
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "upperBound gives the first index after all copies of x. lowerBound gives the first copy. Their difference is the count. For [1, 4, 4, 4, 9], the count of 4 is 4 minus 1, which is 3.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "In the loop of a lower bound search, you use `mid = lo + (hi - lo) / 2;` to avoid integer overflow. When the condition is true at mid, you set `____ = mid;`. Write the missing variable.",
+      "choices": null,
+      "answer": "hi",
+      "accepted": [
+        "hi",
+        "hi ",
+        "this.hi"
+      ],
+      "explanation": "When the condition is true, the answer is at mid or left of it. So hi moves to mid. The half-open range [lo, hi) keeps hi out of the range.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 16,
+  "date": "2026-12-23",
+  "track": "algorithms",
+  "subtopic": "binary search variants",
+  "round": 1
+}
