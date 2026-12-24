@@ -164,5 +164,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 17,
+    "date": "2026-12-24",
+    "track": "system-design",
+    "subtopic": "caching",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

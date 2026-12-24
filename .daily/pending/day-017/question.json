@@ -1,0 +1,87 @@
+{
+  "type": "quiz",
+  "title": "Caching Basics: Hits, Misses, and TTL",
+  "summary": "A cache keeps fast copies of data from a slower store.\nCache-aside checks the cache first and loads from the database on a miss.\nSet a TTL and invalidate on write so stale data does not last.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is a **cache hit**?",
+      "choices": [
+        "The requested data is found in the cache.",
+        "The database call fails with an error.",
+        "The requested data is not in the cache.",
+        "The cache is full and must remove an entry."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A cache hit means the data is already in the cache, so no database call is needed. A miss is the opposite: the data must be loaded from the database.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "A method has a cache annotation, but it is called from another method in the same class. Why might the cache not be used?",
+      "choices": [
+        "The call skips the Spring proxy that handles caching.",
+        "Caches only work with methods that return numbers.",
+        "The TTL is too long, so the entry never expires.",
+        "The cache size is set to zero."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "Spring applies caching through a proxy that wraps the bean. A call inside the same class goes straight to the method and skips that proxy.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "When a popular cache key expires, many requests may reach the database at the same time. This problem is called a ____.",
+      "choices": null,
+      "answer": "cache stampede",
+      "accepted": [
+        "cache stampede",
+        "stampede",
+        "Cache stampede"
+      ],
+      "explanation": "A cache stampede happens when many requests miss at once on the same key. Locks, request coalescing, or random TTL jitter can reduce the risk.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "explain",
+      "prompt": "Explain in 2–3 sentences why a service should own its data. What goes wrong when two services share one database?",
+      "choices": null,
+      "answer": "",
+      "accepted": [],
+      "explanation": "",
+      "rubric": "1. A service that owns its data can change its schema without breaking other services. 2. A shared database couples services, so one table change can break both. 3. Other services should use the owner's public API or events to get data.",
+      "modelAnswer": "A service should own its data so it can change its tables without breaking others. If two services share one database, a change for one service can break the other. Other services should ask the owner through its API instead.",
+      "reviewId": "d5q3",
+      "fromDay": 5,
+      "track": "microservices"
+    },
+    {
+      "kind": "choice",
+      "prompt": "Some requests take much longer than others. Which strategy is the best fit for spreading this traffic?",
+      "choices": [
+        "Weighted round robin, giving strong servers more requests",
+        "Round robin, sending requests in order",
+        "IP hash, sending each client to the same server",
+        "Least connections, picking the server with the fewest active requests"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "Least connections sends new work to the least busy server. Slow requests then do not pile up on one server. Round robin ignores how much work each server already has.",
+      "rubric": null,
+      "modelAnswer": null,
+      "reviewId": "d9q1",
+      "fromDay": 9,
+      "track": "system-design"
+    }
+  ],
+  "day": 17,
+  "date": "2026-12-24",
+  "track": "system-design",
+  "subtopic": "caching",
+  "round": 1
+}
