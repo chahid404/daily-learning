@@ -174,5 +174,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 18,
+    "date": "2026-12-25",
+    "track": "design-patterns",
+    "subtopic": "decorator",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

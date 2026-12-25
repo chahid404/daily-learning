@@ -1,0 +1,57 @@
+{
+  "type": "quiz",
+  "title": "Decorator Pattern Daily Quiz",
+  "summary": "A decorator has the same interface as the object it wraps.\nIt adds work before or after calling the wrapped object.\nDecorators can stack, and the outer layer runs first.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is the main goal of the Decorator pattern?",
+      "choices": [
+        "Copy an object at runtime",
+        "Add behavior by wrapping an object that has the same interface",
+        "Remove the need for an interface",
+        "Make a class impossible to subclass"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A decorator adds behavior without changing the wrapped class. It keeps the same interface, so callers do not notice the change. Example: a retry wrapper around a message sender.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "You build `new LoggingSender(new RetrySender(smtp, 3))`. The first send attempt fails, and retry runs again. How many times does the `Log: sending` line print?",
+      "choices": [
+        "Zero times",
+        "Three times",
+        "Once",
+        "Twice"
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "Logging is the outer layer, so it runs once for the whole call. Retry is inside and repeats only the inner work. Logging outside retry logs one start line.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "In `new Logging(new Retry(new Smtp()))`, the ____ layer receives the call first.",
+      "choices": null,
+      "answer": "outermost",
+      "accepted": [
+        "Outermost",
+        "outer",
+        "Outer",
+        "outermost layer"
+      ],
+      "explanation": "The outer layer is the wrapper you create last. It gets the call first and passes it inward. In this chain, Logging runs first.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 18,
+  "date": "2026-12-25",
+  "track": "design-patterns",
+  "subtopic": "decorator",
+  "round": 1
+}
