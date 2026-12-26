@@ -1,0 +1,52 @@
+{
+  "type": "quiz",
+  "title": "Bounded Contexts in Microservices: Daily Quiz",
+  "summary": "A bounded context is a boundary where one model and one language apply.\nContexts share only contracts, such as events or APIs, never domain classes.\nAn anti-corruption layer translates another context's model into your own model.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is a **bounded context** in DDD?",
+      "choices": [
+        "A boundary where one model and one language apply",
+        "A diagram that shows how teams talk to each other",
+        "A class that holds all customer fields",
+        "A single database shared by all services"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A bounded context is a boundary. Inside it, each word has one clear meaning. For example, \"patient\" can mean a billing account in one context and a lab sample in another.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Why should two microservices share events instead of one shared domain class?\n\nA shared domain class couples every team that uses it. What is the main reason to prefer events?",
+      "choices": [
+        "Events store the data for every team",
+        "A shared class forces every team to agree on each change",
+        "Shared classes run slower than events",
+        "Events remove the need for a context map"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A shared class ties all teams to one model. A small change then needs many teams to agree. Events are a small contract, so each team can keep its own model.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "explain",
+      "prompt": "Explain in 2–3 sentences why an anti-corruption layer helps when your service uses data from another bounded context.",
+      "choices": null,
+      "answer": "",
+      "accepted": [],
+      "explanation": "An anti-corruption layer is code that translates another context's model into your own model. It keeps foreign words and fields out of your domain code.",
+      "rubric": "Good answer covers these 2–3 points: (1) The ACL translates the other context's data into your own local model. (2) Your code stays stable when the other team changes its model. (3) Your domain code keeps its own clear meaning and words.",
+      "modelAnswer": "An anti-corruption layer translates another context's data into your own model. Your domain code then uses only your own words and rules. When the other team changes its model, you only update the translation code at the edge."
+    }
+  ],
+  "day": 19,
+  "date": "2026-12-26",
+  "track": "microservices",
+  "subtopic": "DDD bounded contexts",
+  "round": 1
+}
