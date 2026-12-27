@@ -194,5 +194,25 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 20,
+    "date": "2026-12-27",
+    "track": "kafka",
+    "subtopic": "topics",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
+  },
+  {
+    "day": 21,
+    "date": "2026-12-27",
+    "track": "weekly-recap",
+    "subtopic": "week-52",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]

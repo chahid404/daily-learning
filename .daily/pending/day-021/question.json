@@ -1,0 +1,87 @@
+{
+  "type": "quiz",
+  "title": "Weekly recap: Spring starters, two pointers, binary search, caching and bounded contexts",
+  "summary": "Five quick questions from this week's lessons. Each question checks one main idea. Read each choice carefully and pick the best answer.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "Why would you add one starter instead of many separate libraries?",
+      "choices": [
+        "It makes the app compile faster than plain Maven or Gradle.",
+        "It replaces the Spring container, so you need no beans.",
+        "It gives you a tested set of libraries with versions that work together.",
+        "It turns off auto-configuration by default."
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "A starter is a dependency that brings a group of matched libraries. For example, spring-boot-starter-web adds Spring MVC, Jackson and Tomcat. You do not need version tags for these libraries.",
+      "fromDay": 14,
+      "track": "spring-boot"
+    },
+    {
+      "kind": "choice",
+      "prompt": "In a sorted array, the sum of two values is too big. Which pointer should move, and how?",
+      "choices": [
+        "Move the right pointer left, to make the sum smaller.",
+        "Restart the search at index 0.",
+        "Move both pointers to the middle at once.",
+        "Move the left pointer right, to make the sum bigger."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "The right side holds the larger values. Moving it left lowers the sum. For example, if target is 10 and the pair is 11 and 1, move the right pointer left.",
+      "fromDay": 15,
+      "track": "data-structures"
+    },
+    {
+      "kind": "choice",
+      "prompt": "You call Arrays.binarySearch on an array with duplicates. What does it promise?",
+      "choices": [
+        "It returns some matching index, not always the first.",
+        "It returns the first matching index.",
+        "It returns the last matching index.",
+        "It returns -1 when duplicates exist."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "Binary search only promises to find a match. In [1, 2, 4, 4, 4, 7, 9], searching for 4 can return index 3, but the first 4 is at index 2. Use a lowerBound method to get the first match.",
+      "fromDay": 16,
+      "track": "algorithms"
+    },
+    {
+      "kind": "choice",
+      "prompt": "The database row changes, but your cache is not updated. What happens next?",
+      "choices": [
+        "The cache returns an error on the next read.",
+        "The database returns the old value to every caller.",
+        "Callers get the old value until the entry expires or is evicted.",
+        "Spring refreshes the cache at once on every read."
+      ],
+      "answer": "C",
+      "accepted": [],
+      "explanation": "This is stale data. For example, a product price changes from 15 to 20, but the cache still returns 15. The old value stays until the TTL ends or you call @CacheEvict.",
+      "fromDay": 17,
+      "track": "system-design"
+    },
+    {
+      "kind": "choice",
+      "prompt": "Sales and Shipping both use the word Customer in different ways. What is the best design?",
+      "choices": [
+        "Let each context keep its own model and share only events.",
+        "Put both contexts in one database table.",
+        "Split both services by technical layer, such as database and web.",
+        "Use one shared Customer class in both services."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A bounded context is a boundary where one model applies. For example, Shipping sees a recipient and an address. Sales sees a buyer. The two contexts share only an OrderPlaced event.",
+      "fromDay": 19,
+      "track": "microservices"
+    }
+  ],
+  "day": 21,
+  "date": "2026-12-27",
+  "track": "weekly-recap",
+  "subtopic": "week-52",
+  "round": 1
+}

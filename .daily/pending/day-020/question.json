@@ -1,0 +1,57 @@
+{
+  "type": "quiz",
+  "title": "Kafka Topics: Partitions, Keys and Ordering",
+  "summary": "A topic is a named log split into partitions. Each message in a partition has an offset.\nKafka keeps order only inside one partition. The same key always goes to the same partition.\nReplication copies partitions to brokers. Retention deletes old data, but reads do not.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "Where does Kafka keep message order?",
+      "choices": [
+        "Across all brokers",
+        "Across all topics in the cluster",
+        "Inside one consumer group",
+        "Inside one partition"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "Kafka keeps order only inside one partition. Messages in different partitions have no global order.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "A topic has 4 partitions. One consumer group has 6 consumers. What happens?",
+      "choices": [
+        "All 6 consumers share one partition",
+        "Two consumers get no partition and sit idle",
+        "Kafka adds 2 partitions automatically",
+        "Each consumer reads the same partition"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "Kafka gives each partition to only one consumer in a group. With 4 partitions, at most 4 consumers can work, so 2 sit idle.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "Kafka keeps only the newest message for each key in a ____ topic.",
+      "choices": null,
+      "answer": "compacted",
+      "accepted": [
+        "compacted",
+        "compact",
+        "Compacted",
+        "compaction"
+      ],
+      "explanation": "A compacted topic keeps only the latest message per key. Older messages with the same key are removed over time.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 20,
+  "date": "2026-12-27",
+  "track": "kafka",
+  "subtopic": "topics",
+  "round": 1
+}
