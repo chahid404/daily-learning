@@ -1,0 +1,55 @@
+{
+  "type": "quiz",
+  "title": "Spring Boot starters: what they do and how they work",
+  "summary": "A starter is one dependency that brings a group of compatible libraries.\nThe Boot BOM sets the versions, so you write no version numbers.\nAuto-configuration creates beans from conditions, and your own beans win.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is a Spring Boot starter?",
+      "choices": [
+        "A dependency that brings a group of compatible libraries",
+        "A file that sets the server port",
+        "A bean that replaces a service class",
+        "A test runner for the app"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A starter is a dependency that brings many libraries that work together. For example, spring-boot-starter-web brings Spring MVC, Jackson and Tomcat.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Why can you add `spring-boot-starter-web` without a version number?",
+      "choices": [
+        "The parent or Boot BOM sets tested versions for the libraries",
+        "Maven picks the newest version it can find",
+        "Boot downloads the right version when the app starts",
+        "The starter includes its own copy of Spring"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "The spring-boot-starter-parent or the Boot BOM lists versions that work together. Because of this, starters need no version in your pom.xml.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "Auto-configured beans use `@____` so that your own bean wins when you define one.",
+      "choices": null,
+      "answer": "ConditionalOnMissingBean",
+      "accepted": [
+        "@ConditionalOnMissingBean",
+        "ConditionalOnMissingBean"
+      ],
+      "explanation": "This annotation tells Boot to create a bean only if no bean of that type exists. If you define the bean yourself, Boot skips its own version.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 22,
+  "date": "2026-12-28",
+  "track": "spring-boot",
+  "subtopic": "starters",
+  "round": 1
+}

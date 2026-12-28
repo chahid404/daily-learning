@@ -214,5 +214,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 22,
+    "date": "2026-12-28",
+    "track": "spring-boot",
+    "subtopic": "starters",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
