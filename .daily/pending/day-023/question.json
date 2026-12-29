@@ -1,0 +1,58 @@
+{
+  "type": "quiz",
+  "title": "Two Pointers: Sorted Pairs and Palindromes",
+  "summary": "Two pointers use two indexes that move by simple rules.\nOn sorted data, each move safely removes values you no longer need.\nThe usual time is O(n) with O(1) extra memory.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "Why must the array be sorted for the pair sum method?",
+      "choices": [
+        "Sorted order tells you which pointer to move safely.",
+        "Sorted arrays use less memory than unsorted arrays.",
+        "Two pointers cannot read values from unsorted arrays.",
+        "Sorting makes the code run faster in every case."
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "In sorted data, a sum that is too big means the right value cannot pair with anything useful. So you can move the right pointer left safely. Without sorting, these moves may skip the correct pair.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "A sorted array is `[2, 2, 5, 7, 7, 9]`. You want to remove duplicates in place. Which pointer shape fits best?",
+      "choices": [
+        "Fast and slow",
+        "Opposite ends",
+        "Nested loops",
+        "Two sequences"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "Fast and slow means both pointers start at the left. The fast pointer scans ahead, and the slow pointer marks where the next unique value goes. Duplicates are next to each other in sorted data, so this works in one pass.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "Adding two large `int` values can ____ and give a wrong negative sum. Cast one value to `long` first.",
+      "choices": null,
+      "answer": "overflow",
+      "accepted": [
+        "Overflow",
+        "overflow",
+        "wrap around",
+        "wrap-around",
+        "wrap"
+      ],
+      "explanation": "An int has a fixed size. When the sum is too large, it wraps around to a negative number. Casting to long gives more room, so the sum stays correct.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 23,
+  "date": "2026-12-29",
+  "track": "data-structures",
+  "subtopic": "two pointers",
+  "round": 1
+}
