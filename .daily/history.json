@@ -234,5 +234,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 24,
+    "date": "2026-12-30",
+    "track": "algorithms",
+    "subtopic": "binary search variants",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
