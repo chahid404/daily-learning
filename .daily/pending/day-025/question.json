@@ -1,0 +1,56 @@
+{
+  "type": "quiz",
+  "title": "Caching basics: cache-aside, TTL and invalidation",
+  "summary": "A cache keeps a faster copy of data than the original source.\nCache-aside checks the cache first, then the database on a miss.\nAlways set a TTL and invalidate on writes to limit stale data.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is the main benefit of adding a cache to a system?",
+      "choices": [
+        "Lower latency for users",
+        "Stronger consistency between copies",
+        "A smaller database schema",
+        "No need for an expiry time"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "A cache answers reads from a faster place, so users wait less. Its copy can be old, so it does not give stronger consistency.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Why would you choose a distributed cache like Redis over a local in-memory cache like Caffeine?\n\nA local cache lives inside one JVM. A distributed cache is a shared store that many instances use.",
+      "choices": [
+        "It needs no network calls",
+        "It is shared, so all instances see the same copy",
+        "It is faster than local memory",
+        "It does not need a TTL"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A distributed cache gives one shared copy to every instance, so they stay consistent. It is usually slower than local memory because each read uses the network.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "Spring caching works through a ____ around your bean. If one method in the same class calls a cached method directly, the cache is skipped.",
+      "choices": null,
+      "answer": "proxy",
+      "accepted": [
+        "Proxy",
+        "proxy object",
+        "AOP proxy"
+      ],
+      "explanation": "Spring wraps the bean in a proxy that checks the cache before the method runs. A direct call inside the same class does not go through this proxy, so no caching happens.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 25,
+  "date": "2026-12-31",
+  "track": "system-design",
+  "subtopic": "caching",
+  "round": 1
+}
