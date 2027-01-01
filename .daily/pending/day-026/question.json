@@ -1,0 +1,56 @@
+{
+  "type": "quiz",
+  "title": "Decorator Pattern in Java: Quiz",
+  "summary": "A decorator wraps an object that has the same interface. It adds work before or after calling the wrapped object. Decorators can be combined in any order without changing the original class.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is the main goal of the Decorator pattern?",
+      "choices": [
+        "Add behavior without changing the original class",
+        "Create objects without using the new keyword",
+        "Control access to a remote object",
+        "Change the interface of an existing class"
+      ],
+      "answer": "A",
+      "accepted": [],
+      "explanation": "Decorator adds behavior by wrapping an object. The original class stays unchanged. For example, a logging wrapper adds logs around a sender without editing the sender.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "A decorator holds a `delegate` of type `MessageSender`. What must the decorator do in its `send` method?",
+      "choices": [
+        "Throw an exception so the client knows it is a decorator",
+        "Replace the delegate with a new object each time",
+        "Call its own `send` method again to avoid the delegate",
+        "Do its extra work and call `delegate.send(message)`"
+      ],
+      "answer": "D",
+      "accepted": [],
+      "explanation": "The decorator adds its own work and then forwards the call to the delegate. If it never calls the delegate, the real work does not run. Calling itself would cause infinite recursion.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "blank",
+      "prompt": "A retry decorator wraps a sender. The outer logging decorator should see one call. Which chain gives this result?\n\n```java\nMessageSender sender = new LoggingSender(new ____(new FlakySmtpSender(), 3));\n```",
+      "choices": null,
+      "answer": "RetrySender",
+      "accepted": [
+        "RetrySender",
+        "new RetrySender",
+        "Retry Sender"
+      ],
+      "explanation": "`RetrySender` wraps the real sender and retries inside. The outer `LoggingSender` only sees one call to `send`. Swapping the order would log each attempt.",
+      "rubric": null,
+      "modelAnswer": null
+    }
+  ],
+  "day": 26,
+  "date": "2027-01-01",
+  "track": "design-patterns",
+  "subtopic": "decorator",
+  "round": 1
+}
