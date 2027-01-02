@@ -1,0 +1,52 @@
+{
+  "type": "quiz",
+  "title": "DDD Bounded Contexts: Daily Quiz",
+  "summary": "A bounded context is a boundary where one model and one language apply.\nContexts talk only through small published contracts, such as events or APIs.\nAn anti-corruption layer translates another context's model into your own model.",
+  "questions": [
+    {
+      "kind": "choice",
+      "prompt": "What is a **bounded context**?",
+      "choices": [
+        "A technical layer such as the UI or the data access layer",
+        "A boundary where one domain model and one language apply",
+        "A shared library with all business classes",
+        "A shared database that all services read from"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "A bounded context is a boundary with one clear meaning for each word. Inside it, the model is consistent. Outside it, the same word may mean something else.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "choice",
+      "prompt": "Inside one service, the word \"account\" means a bank account for Billing and a login for Security. What is the best fix?",
+      "choices": [
+        "Keep one class and add fields for both meanings",
+        "Split the service into two contexts with their own models",
+        "Share the same database table between both meanings",
+        "Add a comment that explains both meanings"
+      ],
+      "answer": "B",
+      "accepted": [],
+      "explanation": "Two meanings of one word inside one boundary is a sign the boundary is wrong. Splitting into two contexts, each with its own model, removes the conflict. Each context can then keep its own clear language.",
+      "rubric": null,
+      "modelAnswer": null
+    },
+    {
+      "kind": "explain",
+      "prompt": "Explain in 2–3 sentences why two services should not share one database.",
+      "choices": null,
+      "answer": "",
+      "accepted": [],
+      "explanation": "Shared tables create hidden coupling between the services. A schema change for one team can break the other team. A good answer names the coupling and the lost independence.",
+      "rubric": "1. Shared tables create hidden coupling between services. 2. A schema change by one team can break the other service. 3. Each context should own its data so it can change its model without asking others.",
+      "modelAnswer": "If two services share one database, they depend on the same tables. A schema change by one team can break the other service without warning. Each context should own its data, so it can change its model on its own."
+    }
+  ],
+  "day": 27,
+  "date": "2027-01-02",
+  "track": "microservices",
+  "subtopic": "DDD bounded contexts",
+  "round": 1
+}

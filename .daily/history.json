@@ -264,5 +264,15 @@
     "type": "quiz",
     "status": "open",
     "passedOn": null
+  },
+  {
+    "day": 27,
+    "date": "2027-01-02",
+    "track": "microservices",
+    "subtopic": "DDD bounded contexts",
+    "round": 1,
+    "type": "quiz",
+    "status": "open",
+    "passedOn": null
   }
 ]
